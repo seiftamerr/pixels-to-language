@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+
+# Data and large artifacts (models go to Google Drive, see README)
+data/
+.cache/
+*.pt
+*.pth
+*.ckpt
+outputs/runs/
+outputs/checkpoints/
+outputs/tuning/*/checkpoints/
+
+# Experiment trackers
+wandb/
+mlruns/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# Keep small report artifacts (figures, json summaries) in outputs/
+!outputs/.gitkeep
+
+# Dry-run outputs
+outputs/smoke/
