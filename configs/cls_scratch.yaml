@@ -1,0 +1,48 @@
+# Baseline: CNN trained completely from scratch (random init, no pretrained weights).
+# Run: python -m src.cli train --task classification --config configs/cls_scratch.yaml
+experiment: cls_scratch
+seed: 42
+device: auto
+output_dir: outputs/runs
+
+data:
+  source: hf
+  hf_train: Multimodal-Fatima/CUB_train
+  hf_test: Multimodal-Fatima/CUB_test
+  cache_dir: null
+  image_size: 224
+  val_fraction: 0.15
+  split_dir: outputs/splits
+  batch_size: 64
+  num_workers: 4
+  augmentation: standard           # none | light | standard | strong
+
+model:
+  encoder: scratch_cnn
+  encoder_args:
+    width: 32
+    blocks: [1, 2, 2, 1]
+    residual: true
+    dropout: 0.0
+  dropout: 0.3                     # dropout before the linear classification head
+
+train:
+  epochs: 80
+  optimizer: adamw                 # adamw | sgd
+  lr: 0.002
+  weight_decay: 0.05
+  backbone_lr_mult: 1.0
+  scheduler: cosine
+  warmup_epochs: 3
+  label_smoothing: 0.1
+  grad_clip: 1.0
+  amp: true
+  freeze_backbone_epochs: 0
+  early_stopping_patience: 20
+
+tracking:
+  backend: wandb                   # wandb | none  (a local metrics.jsonl is ALWAYS written too)
+  project: pixels-to-language
+  entity: null
+  mode: online                     # online | offline | disabled
+tags: [milestone1, classification, scratch]

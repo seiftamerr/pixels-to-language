@@ -1,0 +1,46 @@
+# Transfer learning: ImageNet-pretrained ResNet-50, two phases:
+#   phase 1 (freeze_backbone_epochs): train only the new head
+#   phase 2: fine-tune everything, backbone at lr * backbone_lr_mult
+# Run: python -m src.cli train --task classification --config configs/cls_transfer.yaml
+experiment: cls_transfer_resnet50
+seed: 42
+device: auto
+output_dir: outputs/runs
+
+data:
+  source: hf
+  hf_train: Multimodal-Fatima/CUB_train
+  hf_test: Multimodal-Fatima/CUB_test
+  cache_dir: null
+  image_size: 224
+  val_fraction: 0.15
+  split_dir: outputs/splits
+  batch_size: 32
+  num_workers: 4
+  augmentation: standard
+
+model:
+  encoder: resnet50
+  pretrained: true                 # false = same architecture, random init (fair control)
+  dropout: 0.3
+
+train:
+  epochs: 30
+  optimizer: adamw
+  lr: 0.001
+  weight_decay: 0.01
+  backbone_lr_mult: 0.1            # fine-tune the pretrained backbone gently
+  scheduler: cosine
+  warmup_epochs: 1
+  label_smoothing: 0.1
+  grad_clip: 1.0
+  amp: true
+  freeze_backbone_epochs: 3
+  early_stopping_patience: 8
+
+tracking:
+  backend: wandb
+  project: pixels-to-language
+  entity: null
+  mode: online
+tags: [milestone1, classification, transfer]

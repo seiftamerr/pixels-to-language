@@ -1,0 +1,61 @@
+# Hyperparameter tuning (REQUIRED in Milestone 1): Grid Search AND Random Search, then compared.
+# Run: python -m src.cli tune --task classification --config configs/tune_cls.yaml --method both
+# Tunes the transfer-learning model on a short budget (budget_epochs per trial) and ONLY on the
+# validation split (never on test).
+experiment: tune_resnet50
+seed: 42
+device: auto
+output_dir: outputs/runs
+
+data:
+  source: hf
+  hf_train: Multimodal-Fatima/CUB_train
+  hf_test: Multimodal-Fatima/CUB_test
+  cache_dir: null
+  image_size: 224
+  val_fraction: 0.15
+  split_dir: outputs/splits
+  batch_size: 32
+  num_workers: 4
+  augmentation: standard
+
+model:
+  encoder: resnet50
+  pretrained: true
+  dropout: 0.3
+
+train:
+  epochs: 8                        # overridden by tuning.budget_epochs
+  optimizer: adamw
+  lr: 0.001
+  weight_decay: 0.01
+  backbone_lr_mult: 0.1
+  scheduler: cosine
+  warmup_epochs: 1
+  label_smoothing: 0.1
+  grad_clip: 1.0
+  amp: true
+  freeze_backbone_epochs: 1
+  early_stopping_patience: 0
+
+tracking:
+  backend: wandb
+  project: pixels-to-language
+  entity: null
+  mode: online
+tags: [milestone1, tuning]
+
+tuning:
+  output_dir: outputs/tuning
+  budget_epochs: 8                 # identical short budget for every trial of every method
+  n_trials: 8                      # random / optuna trials (= size of the grid -> equal budget)
+  # Grid Search: 2 x 2 x 2 = 8 combinations
+  grid:
+    train.lr: [0.001, 0.0003]
+    train.weight_decay: [0.01, 0.1]
+    model.dropout: [0.2, 0.5]
+  # Random Search (and optuna): same parameters, continuous ranges, wider than the grid
+  random_space:
+    train.lr: {type: loguniform, low: 0.0001, high: 0.003}
+    train.weight_decay: {type: loguniform, low: 0.001, high: 0.2}
+    model.dropout: {type: uniform, low: 0.1, high: 0.6}

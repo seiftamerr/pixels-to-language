@@ -1,0 +1,16 @@
+# EDA + cleaning + split. Run: python -m src.cli eda --config configs/eda.yaml
+seed: 42
+
+data:
+  source: hf                       # hf | synthetic (offline smoke tests)
+  hf_train: Multimodal-Fatima/CUB_train
+  hf_test: Multimodal-Fatima/CUB_test
+  cache_dir: null                  # e.g. /kaggle/working/hf_cache
+  image_size: 224
+  val_fraction: 0.15
+  split_dir: outputs/splits
+
+eda:
+  output_dir: outputs/eda
+  max_images: null                 # set e.g. 500 for a quick look; null = scan every image
+  fix_typos: true                  # apply the conservative typo map to captions

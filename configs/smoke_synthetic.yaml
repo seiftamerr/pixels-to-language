@@ -1,0 +1,55 @@
+# 30-second dry run on SYNTHETIC data (no download, CPU is fine). Checks that the whole pipeline works on your machine.
+#   python -m src.cli train --task classification --config configs/smoke_synthetic.yaml
+#   python -m src.cli eda   --config configs/smoke_synthetic.yaml
+experiment: smoke_synthetic
+seed: 0
+device: auto
+output_dir: outputs/smoke
+
+data:
+  source: synthetic
+  synthetic_classes: 6
+  synthetic_per_class: 16
+  image_size: 64
+  val_fraction: 0.25
+  split_dir: outputs/smoke/splits
+  batch_size: 16
+  num_workers: 0
+  augmentation: light
+
+model:
+  encoder: resnet18               # random init here: no weight download needed for the dry run
+  pretrained: false
+  dropout: 0.1
+
+train:
+  epochs: 5
+  optimizer: adamw
+  lr: 0.003
+  weight_decay: 0.01
+  backbone_lr_mult: 0.5
+  scheduler: cosine
+  warmup_epochs: 1
+  label_smoothing: 0.0
+  amp: false
+  freeze_backbone_epochs: 1       # exercises the two-phase transfer-learning path
+  early_stopping_patience: 0
+
+tracking:
+  backend: none
+
+eda:
+  output_dir: outputs/smoke/eda
+  max_images: null
+  fix_typos: true
+
+tuning:
+  output_dir: outputs/smoke/tuning
+  budget_epochs: 2
+  n_trials: 3
+  grid:
+    train.lr: [0.003, 0.001]
+    model.dropout: [0.1, 0.4]
+  random_space:
+    train.lr: {type: loguniform, low: 0.0005, high: 0.01}
+    model.dropout: {type: uniform, low: 0.1, high: 0.5}
