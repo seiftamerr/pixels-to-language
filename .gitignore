@@ -7,7 +7,7 @@ venv/
 *.egg-info/
 
 # Data and large artifacts (models go to Google Drive, see README)
-data/
+/data/
 .cache/
 *.pt
 *.pth
