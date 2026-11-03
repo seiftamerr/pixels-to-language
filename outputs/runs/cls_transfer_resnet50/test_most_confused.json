@@ -1,0 +1,77 @@
+[
+  {
+    "true": "Common Tern",
+    "predicted": "Forsters Tern",
+    "count": 10
+  },
+  {
+    "true": "Fish Crow",
+    "predicted": "American Crow",
+    "count": 10
+  },
+  {
+    "true": "Long tailed Jaeger",
+    "predicted": "Pomarine Jaeger",
+    "count": 9
+  },
+  {
+    "true": "Common Tern",
+    "predicted": "Artic Tern",
+    "count": 8
+  },
+  {
+    "true": "Tree Sparrow",
+    "predicted": "House Sparrow",
+    "count": 8
+  },
+  {
+    "true": "Pelagic Cormorant",
+    "predicted": "Red faced Cormorant",
+    "count": 8
+  },
+  {
+    "true": "California Gull",
+    "predicted": "Western Gull",
+    "count": 8
+  },
+  {
+    "true": "American Crow",
+    "predicted": "Fish Crow",
+    "count": 7
+  },
+  {
+    "true": "California Gull",
+    "predicted": "Ring billed Gull",
+    "count": 7
+  },
+  {
+    "true": "Great Grey Shrike",
+    "predicted": "Loggerhead Shrike",
+    "count": 7
+  },
+  {
+    "true": "Hooded Warbler",
+    "predicted": "Wilson Warbler",
+    "count": 7
+  },
+  {
+    "true": "Forsters Tern",
+    "predicted": "Common Tern",
+    "count": 7
+  },
+  {
+    "true": "Western Gull",
+    "predicted": "Herring Gull",
+    "count": 6
+  },
+  {
+    "true": "Elegant Tern",
+    "predicted": "Caspian Tern",
+    "count": 6
+  },
+  {
+    "true": "Acadian Flycatcher",
+    "predicted": "Least Flycatcher",
+    "count": 6
+  }
+]

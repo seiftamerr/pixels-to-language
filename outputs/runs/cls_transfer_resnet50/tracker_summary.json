@@ -1,0 +1,9 @@
+{
+  "run": "cls_transfer_resnet50",
+  "best_val_accuracy": 0.8266666666666667,
+  "best_epoch": 25,
+  "train_seconds": 2156.1271414756775,
+  "epochs_run": 30,
+  "n_params": 23917832,
+  "checkpoint": "outputs/runs/cls_transfer_resnet50/best.pt"
+}

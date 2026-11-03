@@ -1,0 +1,9 @@
+{
+  "run": "cls_scratch",
+  "best_val_accuracy": 0.4722222222222222,
+  "best_epoch": 67,
+  "train_seconds": 5299.321880102158,
+  "epochs_run": 80,
+  "n_params": 1648296,
+  "checkpoint": "outputs/runs/cls_scratch/best.pt"
+}

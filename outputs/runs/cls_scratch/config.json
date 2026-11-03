@@ -1,0 +1,69 @@
+{
+  "run_name": "cls_scratch",
+  "group": null,
+  "tags": [
+    "milestone1",
+    "classification",
+    "scratch"
+  ],
+  "config": {
+    "experiment": "cls_scratch",
+    "seed": 42,
+    "device": "auto",
+    "output_dir": "outputs/runs",
+    "data": {
+      "source": "hf",
+      "hf_train": "Multimodal-Fatima/CUB_train",
+      "hf_test": "Multimodal-Fatima/CUB_test",
+      "cache_dir": null,
+      "image_size": 224,
+      "val_fraction": 0.15,
+      "split_dir": "outputs/splits",
+      "batch_size": 64,
+      "num_workers": 2,
+      "augmentation": "standard"
+    },
+    "model": {
+      "encoder": "scratch_cnn",
+      "encoder_args": {
+        "width": 32,
+        "blocks": [
+          1,
+          2,
+          2,
+          1
+        ],
+        "residual": true,
+        "dropout": 0.0
+      },
+      "dropout": 0.3
+    },
+    "train": {
+      "epochs": 80,
+      "optimizer": "adamw",
+      "lr": 0.002,
+      "weight_decay": 0.05,
+      "backbone_lr_mult": 1.0,
+      "scheduler": "cosine",
+      "warmup_epochs": 3,
+      "label_smoothing": 0.1,
+      "grad_clip": 1.0,
+      "amp": true,
+      "freeze_backbone_epochs": 0,
+      "early_stopping_patience": 20
+    },
+    "tracking": {
+      "backend": "none",
+      "project": "pixels-to-language",
+      "entity": null,
+      "mode": "online"
+    },
+    "tags": [
+      "milestone1",
+      "classification",
+      "scratch"
+    ],
+    "n_params": 1648296
+  },
+  "started": 1793727372.3296502
+}

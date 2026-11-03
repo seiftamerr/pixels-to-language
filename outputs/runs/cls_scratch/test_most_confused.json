@@ -1,0 +1,77 @@
+[
+  {
+    "true": "Forsters Tern",
+    "predicted": "Common Tern",
+    "count": 11
+  },
+  {
+    "true": "Carolina Wren",
+    "predicted": "Winter Wren",
+    "count": 9
+  },
+  {
+    "true": "Eared Grebe",
+    "predicted": "Horned Grebe",
+    "count": 9
+  },
+  {
+    "true": "Loggerhead Shrike",
+    "predicted": "Great Grey Shrike",
+    "count": 9
+  },
+  {
+    "true": "White necked Raven",
+    "predicted": "Common Raven",
+    "count": 8
+  },
+  {
+    "true": "White necked Raven",
+    "predicted": "American Crow",
+    "count": 8
+  },
+  {
+    "true": "Boat tailed Grackle",
+    "predicted": "Brewer Blackbird",
+    "count": 8
+  },
+  {
+    "true": "Ring billed Gull",
+    "predicted": "Glaucous winged Gull",
+    "count": 7
+  },
+  {
+    "true": "Elegant Tern",
+    "predicted": "Least Tern",
+    "count": 7
+  },
+  {
+    "true": "California Gull",
+    "predicted": "Western Gull",
+    "count": 7
+  },
+  {
+    "true": "Long tailed Jaeger",
+    "predicted": "Pomarine Jaeger",
+    "count": 7
+  },
+  {
+    "true": "Pelagic Cormorant",
+    "predicted": "Brandt Cormorant",
+    "count": 7
+  },
+  {
+    "true": "Artic Tern",
+    "predicted": "Common Tern",
+    "count": 6
+  },
+  {
+    "true": "Blue winged Warbler",
+    "predicted": "Prothonotary Warbler",
+    "count": 6
+  },
+  {
+    "true": "Northern Waterthrush",
+    "predicted": "Louisiana Waterthrush",
+    "count": 6
+  }
+]
