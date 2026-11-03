@@ -1,0 +1,222 @@
+{
+  "n_classes": 200,
+  "train_images": 5994,
+  "test_images": 5794,
+  "images_per_class_train": {
+    "min": 29,
+    "max": 30,
+    "mean": 29.97,
+    "std": 0.17058722109231986,
+    "imbalance_ratio_max_over_min": 1.0344827586206897
+  },
+  "images_per_class_test": {
+    "min": 11,
+    "max": 30
+  },
+  "image_size_px": {
+    "width_min": 121,
+    "width_max": 500,
+    "height_min": 120,
+    "height_max": 500,
+    "width_median": 500.0,
+    "height_median": 375.0
+  },
+  "colour_modes": {
+    "RGB": 11780,
+    "L": 8
+  },
+  "pixel_mean_rgb": [
+    0.48567216017334597,
+    0.49948439043618875,
+    0.432430492207127
+  ],
+  "pixel_std_rgb": [
+    0.21593989190729465,
+    0.21119480321197032,
+    0.25093974125988866
+  ],
+  "corrupt_files": [],
+  "duplicates": {
+    "train_duplicate_groups": 2,
+    "train_images_in_duplicate_groups": 4,
+    "test_duplicate_groups": 2,
+    "train_test_overlap_images": 2,
+    "example_train_duplicate_indices": [
+      [
+        1712,
+        1731
+      ],
+      [
+        5315,
+        5333
+      ]
+    ],
+    "example_train_test_overlap_test_indices": [
+      661,
+      5115
+    ]
+  },
+  "captions": {
+    "captions_per_image_train": {
+      "10": 5994
+    },
+    "raw_captions_train": 59940,
+    "clean_captions_train": 59265,
+    "raw_length": {
+      "mean": 15.239806473139806,
+      "std": 4.67196721309397,
+      "min": 1,
+      "p5": 10.0,
+      "median": 14.0,
+      "p95": 24.0,
+      "max": 65
+    },
+    "clean_length": {
+      "mean": 15.27101999493799,
+      "std": 4.618675891748586,
+      "min": 3,
+      "p5": 10.0,
+      "median": 14.0,
+      "p95": 24.0,
+      "max": 50
+    },
+    "vocab_raw_train": 4784,
+    "vocab_clean_train": 4279,
+    "words_seen_once_raw": 2377,
+    "words_seen_once_clean": 1977,
+    "probable_typos_found": 474,
+    "typo_fix_applied": true,
+    "exact_duplicate_or_short_captions_removed": 675,
+    "images_without_captions_after_cleaning": 0,
+    "noisy_counts": {
+      "empty_or_too_short": 27,
+      "too_long": 21,
+      "non_ascii": 27,
+      "contains_digits": 65,
+      "mentions_no_bird_word": 116
+    },
+    "top_words": [
+      [
+        "a",
+        89940
+      ],
+      [
+        "and",
+        82376
+      ],
+      [
+        "bird",
+        58108
+      ],
+      [
+        "with",
+        40765
+      ],
+      [
+        "has",
+        39417
+      ],
+      [
+        "black",
+        39283
+      ],
+      [
+        "this",
+        37136
+      ],
+      [
+        "white",
+        32637
+      ],
+      [
+        "brown",
+        21305
+      ],
+      [
+        "is",
+        20755
+      ],
+      [
+        "beak",
+        18536
+      ],
+      [
+        "belly",
+        17114
+      ],
+      [
+        "small",
+        16835
+      ],
+      [
+        "yellow",
+        15483
+      ],
+      [
+        "wings",
+        15417
+      ],
+      [
+        "the",
+        15387
+      ],
+      [
+        "bill",
+        14582
+      ],
+      [
+        "long",
+        10811
+      ],
+      [
+        "grey",
+        10346
+      ],
+      [
+        "breast",
+        10199
+      ],
+      [
+        "crown",
+        10115
+      ],
+      [
+        "head",
+        9721
+      ],
+      [
+        "that",
+        9575
+      ],
+      [
+        "its",
+        8143
+      ],
+      [
+        "orange",
+        7075
+      ],
+      [
+        "on",
+        7074
+      ],
+      [
+        "short",
+        6980
+      ],
+      [
+        "are",
+        6891
+      ],
+      [
+        "gray",
+        6843
+      ],
+      [
+        "body",
+        6759
+      ]
+    ]
+  },
+  "image_size_for_models": 224
+}

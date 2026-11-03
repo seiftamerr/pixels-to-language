@@ -1,0 +1,77 @@
+{
+  "empty_or_too_short": {
+    "count": 27,
+    "examples": [
+      "this��bird��has��a��black��body��and��white��belly,��a��slender��white��cheek��patch��originating��from��it's��eyes,��and��a��short,��rounded,��orange��bill.",
+      "this��bird��has��a��white��belly,��black��body��and��wings,��a��slender��white��eye��patch,��and��a��short,��stubby��orange��bill.",
+      "this��short��bird��has��a��spotted-white��eyering,��an��all-black��body��and��a��large��white��bill��with��a��black��tip.",
+      "this��bird��has��a��dark��brown��body,��black��wings,��and��a��short,��pointed��bill.",
+      "this��bird��has��a��red��breast��and��belly,��blue��head��and��orange��eyering.",
+      "this��colorful��bird��has��a��red��belly,��blue��head��and��dark��green��wings.",
+      "this��bird��has��a��white��belly,��black��wings,��and��a��bill��that��curves��downward.",
+      "this",
+      "this��small��bird��has��a��golden��yellow��belly,��a��light��brown��nape,��a��dark��brown��head,��black��wings��with��white��accents,��and��a��golden��yellow��accent��above��it's��eyes.",
+      "this��bird��has��a��white��head,��light��taupe��belly��and��wings,��and��a��short��rounded��bill."
+    ]
+  },
+  "too_long": {
+    "count": 21,
+    "examples": [
+      "this larger bird is duck-like and has a black and white body on which the black is mostly from the beginning of the wings on back throughout hthe rest of his body because the breast, neck and throat are white with the exception of a brown cheeck patch and his bill is yellow and long.",
+      "a black bird with a bright orange bill that is sort of rounded in appearance and has a tuft of feathers that sticks up over top of it in front of the eye, which is white and has white line of feathers from the eye toward the back of the neck, which is long.",
+      "this bird looks like he could be a chameleon because he blends in with the tree, the top of his feathers from his head to his tail is dark brown with hints of medium to lighter shades of brown resembling bark on a tree and his belly is ivory, with a long pointed back bill.",
+      "a well color coordinated small bird resting for a moment on a wooden table, a round grey beak leading back to a yellow swipe that bisects the eye surrounded by brownish grey; the brownish grey gives way to yellow and then white down the bird's back with a black tail and wing tips.",
+      "this bird is very small in size and is very dull in terms of its color. it has a grey head, a large grey beak, white neck, grey feathers and neck, and light brown feathers with a white belly. it almost looks as though it is striped with grey, white and brown in a pattern.",
+      "this medium sized bird has a huge head and huge yellow and black beak, over half the length of the bird combined, and it has a white with a black band belly and a black body with tiny white spots on its wings and tail, and a black and white head and white neck.",
+      "this smallish medium bird has a teal green back and tail, teal and dark and medium brown striped wings, a white throat, and a medium brown head and belly, orange feet, and a very long straight sharp thick orange beak, about a fourth the length of its body including the tail.",
+      "this bird has a long sharply-pointed beak; a yellow throat, chest and underside as well as a yellow marking above the eye; wings and top of head are brown with some uneven white barring; area beneath wings is white with black spots; black line traces from eye to back of head.",
+      "this bird has a under side of his belly off white. his feet is soft orange. on his breast is a series of black & white blotches on the top of the wing is a combination of brown and black & the tail is the same way. his beak is soft orange too. his eyes iss black and perfectly round.",
+      "this small bird has an unusually large pointed beak which is a dark pinkish orange, the head is brown and black with a large white check patch, the breast and neck have black patches, belly is white with a brown hue, and the wings, top of the head and back are brown."
+    ]
+  },
+  "non_ascii": {
+    "count": 27,
+    "examples": [
+      "this��bird��has��a��black��body��and��white��belly,��a��slender��white��cheek��patch��originating��from��it's��eyes,��and��a��short,��rounded,��orange��bill.",
+      "this��bird��has��a��white��belly,��black��body��and��wings,��a��slender��white��eye��patch,��and��a��short,��stubby��orange��bill.",
+      "this��short��bird��has��a��spotted-white��eyering,��an��all-black��body��and��a��large��white��bill��with��a��black��tip.",
+      "this��bird��has��a��dark��brown��body,��black��wings,��and��a��short,��pointed��bill.",
+      "this��bird��has��a��red��breast��and��belly,��blue��head��and��orange��eyering.",
+      "this��colorful��bird��has��a��red��belly,��blue��head��and��dark��green��wings.",
+      "this��bird��has��a��white��belly,��black��wings,��and��a��bill��that��curves��downward.",
+      "this��small��bird��has��a��golden��yellow��belly,��a��light��brown��nape,��a��dark��brown��head,��black��wings��with��white��accents,��and��a��golden��yellow��accent��above��it's��eyes.",
+      "this��bird��has��a��white��head,��light��taupe��belly��and��wings,��and��a��short��rounded��bill.",
+      "this��bird��has��a��black��body��with��grey��feathers��on��the��bottom��half��of��the��wings."
+    ]
+  },
+  "contains_digits": {
+    "count": 65,
+    "examples": [
+      "this is a large bird with a white head, neck, breast and belly. it has a grey eyepatch. the bill is large and pointed down at the tip, it is orange and is about 2.5 times as long as the head",
+      "an all black bird except for 2 small stripes of red and yellow on the top of its covert.",
+      "a small black bird, with 1 wingbar, and a pointed bill.",
+      "a medium sized bird, with a yellow head and chest, 1 white wingbar, and black primaries.",
+      "this bird has a baby blue head, a white belly and 2 white wing bars, and a brown breast.",
+      "a small multicolored bird, with a blue superciliary, with 1 black wingbar.",
+      "this is a small colorful bird, with yellow secondaries, 1 red wingbar, green primaries, a blue head, and a short bill.",
+      "this bird is entirely gray and has its long tail pointing upwards at about a 45 degree angle.",
+      "this is a small, 3-5 inches, brightly colored bird with olive green wings, tail, and back, white crown, black face, and yellow belly.",
+      "a medium sized, 10-13 inches, bird with solid black plumage, beak legs, and eyes."
+    ]
+  },
+  "mentions_no_bird_word": {
+    "count": 116,
+    "examples": [
+      "brown duck playing on the lake making a poodle",
+      "this magestic creature looks like it is soaring through the air at a zoo exhibit.",
+      "a medium to large grey and white duck with smokey black eyering and grey cheek patch.",
+      "this waterbird features a crazy pair of eyes and brown plumage.",
+      "these two birds are black all over and have very long retrices and gray bills.",
+      "the birds are grey with grey webbed feet and bright orange beaks.",
+      "these medium sized grey birds have webbed feet, short bright orange bills, white eyering and black heads.",
+      "the wide the feet are gray, the eye is white and black, the corvets are black and gray",
+      "small black duck with wide white eyes sitting on rock edges.",
+      "two dark colored birds with a sort of greenish purple colored body and small beaks"
+    ]
+  }
+}
