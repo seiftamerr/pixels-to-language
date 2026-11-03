@@ -1,0 +1,9 @@
+{
+  "run": "tuning-tune_resnet50-grid-t2",
+  "best_val_accuracy": 0.6244444444444445,
+  "best_epoch": 2,
+  "train_seconds": 233.35619616508484,
+  "epochs_run": 3,
+  "n_params": 23917832,
+  "checkpoint": null
+}

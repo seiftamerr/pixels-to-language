@@ -1,0 +1,89 @@
+{
+  "run_name": "tuning-tune_resnet50-grid-t3",
+  "group": "tuning-tune_resnet50-grid",
+  "tags": [
+    "milestone1",
+    "tuning"
+  ],
+  "config": {
+    "experiment": "tune_resnet50",
+    "seed": 42,
+    "device": "auto",
+    "output_dir": "outputs/runs",
+    "data": {
+      "source": "hf",
+      "hf_train": "Multimodal-Fatima/CUB_train",
+      "hf_test": "Multimodal-Fatima/CUB_test",
+      "cache_dir": null,
+      "image_size": 224,
+      "val_fraction": 0.15,
+      "split_dir": "outputs/splits",
+      "batch_size": 32,
+      "num_workers": 2,
+      "augmentation": "standard"
+    },
+    "model": {
+      "encoder": "resnet50",
+      "pretrained": true,
+      "dropout": 0.3
+    },
+    "train": {
+      "epochs": 3,
+      "optimizer": "adamw",
+      "lr": 0.0003,
+      "weight_decay": 0.1,
+      "backbone_lr_mult": 0.1,
+      "scheduler": "cosine",
+      "warmup_epochs": 1,
+      "label_smoothing": 0.1,
+      "grad_clip": 1.0,
+      "amp": true,
+      "freeze_backbone_epochs": 1,
+      "early_stopping_patience": 0
+    },
+    "tracking": {
+      "backend": "none",
+      "project": "pixels-to-language",
+      "entity": null,
+      "mode": "online"
+    },
+    "tags": [
+      "milestone1",
+      "tuning"
+    ],
+    "tuning": {
+      "output_dir": "outputs/tuning",
+      "budget_epochs": 3,
+      "n_trials": 4,
+      "grid": {
+        "train.lr": [
+          0.001,
+          0.0003
+        ],
+        "train.weight_decay": [
+          0.01,
+          0.1
+        ]
+      },
+      "random_space": {
+        "train.lr": {
+          "type": "loguniform",
+          "low": 0.0001,
+          "high": 0.003
+        },
+        "train.weight_decay": {
+          "type": "loguniform",
+          "low": 0.001,
+          "high": 0.2
+        },
+        "model.dropout": {
+          "type": "uniform",
+          "low": 0.1,
+          "high": 0.6
+        }
+      }
+    },
+    "n_params": 23917832
+  },
+  "started": 1793736148.5682802
+}

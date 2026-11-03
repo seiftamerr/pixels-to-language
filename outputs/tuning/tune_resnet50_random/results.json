@@ -1,0 +1,62 @@
+{
+  "method": "random",
+  "n_trials": 4,
+  "best_score": 0.75,
+  "best_params": {
+    "train.lr": 0.0020790139455219565,
+    "train.weight_decay": 0.0015850715158918548,
+    "model.dropout": 0.31096090984263525
+  },
+  "best_trial": 2,
+  "total_seconds": 874.8559203147888,
+  "trials": [
+    {
+      "trial": 0,
+      "params": {
+        "train.lr": 0.0008800572293127845,
+        "train.weight_decay": 0.0011416960486363337,
+        "model.dropout": 0.23751465918455963
+      },
+      "score": 0.7277777777777777,
+      "seconds": 221.69105744361877,
+      "elapsed_total": 221.69109678268433,
+      "error": null
+    },
+    {
+      "trial": 1,
+      "params": {
+        "train.lr": 0.0002136531624811128,
+        "train.weight_decay": 0.04950423512363053,
+        "model.dropout": 0.43834974371145563
+      },
+      "score": 0.5488888888888889,
+      "seconds": 221.6418216228485,
+      "elapsed_total": 443.33306980133057,
+      "error": null
+    },
+    {
+      "trial": 2,
+      "params": {
+        "train.lr": 0.0020790139455219565,
+        "train.weight_decay": 0.0015850715158918548,
+        "model.dropout": 0.31096090984263525
+      },
+      "score": 0.75,
+      "seconds": 216.5340542793274,
+      "elapsed_total": 659.8672068119049,
+      "error": null
+    },
+    {
+      "trial": 3,
+      "params": {
+        "train.lr": 0.00011066597284121912,
+        "train.weight_decay": 0.0031848760736300726,
+        "model.dropout": 0.3526776440516812
+      },
+      "score": 0.3844444444444444,
+      "seconds": 214.98855090141296,
+      "elapsed_total": 874.8558361530304,
+      "error": null
+    }
+  ]
+}

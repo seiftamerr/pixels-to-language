@@ -1,0 +1,27 @@
+[
+  {
+    "method": "grid",
+    "n_trials": 4,
+    "best_score": 0.7444444444444445,
+    "mean_score": 0.6794444444444445,
+    "trial_of_best": 1,
+    "total_minutes": 15.078482270240784,
+    "best_params": {
+      "train.lr": 0.001,
+      "train.weight_decay": 0.01
+    }
+  },
+  {
+    "method": "random",
+    "n_trials": 4,
+    "best_score": 0.75,
+    "mean_score": 0.6027777777777777,
+    "trial_of_best": 3,
+    "total_minutes": 14.58093200524648,
+    "best_params": {
+      "train.lr": 0.0020790139455219565,
+      "train.weight_decay": 0.0015850715158918548,
+      "model.dropout": 0.31096090984263525
+    }
+  }
+]

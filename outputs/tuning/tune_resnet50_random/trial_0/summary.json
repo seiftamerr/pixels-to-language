@@ -1,0 +1,9 @@
+{
+  "run": "tuning-tune_resnet50-random-t0",
+  "best_val_accuracy": 0.7277777777777777,
+  "best_epoch": 2,
+  "train_seconds": 220.71112298965454,
+  "epochs_run": 3,
+  "n_params": 23917832,
+  "checkpoint": null
+}

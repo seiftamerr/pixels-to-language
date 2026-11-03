@@ -69,18 +69,23 @@ def labels_as_indices(ds, class_names: list[str]) -> list[int]:
 
 
 # ----------------------------------------------------------------- splits ---
-def stratified_split(labels: list[int], val_fraction: float, seed: int) -> tuple[list[int], list[int]]:
-    """Per-class split: every class keeps (at least one) validation image."""
-    rng = random.Random(seed)
-    by_class: dict[int, list[int]] = defaultdict(list)
-    for idx, y in enumerate(labels):
-        by_class[y].append(idx)
-    train_idx, val_idx = [], []
-    for y, idxs in sorted(by_class.items()):
-        rng.shuffle(idxs)
-        n_val = max(1, int(round(len(idxs) * val_fraction))) if len(idxs) > 1 else 0
-        val_idx += idxs[:n_val]
-        train_idx += idxs[n_val:]
+from sklearn.model_selection import train_test_split
+
+def stratified_split(
+    labels: list[int],
+    val_fraction: float,
+    seed: int
+) -> tuple[list[int], list[int]]:
+
+    indices = list(range(len(labels)))
+
+    train_idx, val_idx = train_test_split(
+        indices,
+        test_size=val_fraction,
+        random_state=seed,
+        stratify=labels
+    )
+
     return sorted(train_idx), sorted(val_idx)
 
 
