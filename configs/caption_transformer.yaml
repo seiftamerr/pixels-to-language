@@ -1,0 +1,62 @@
+# Task 2.2 captioning: FROZEN Task 1.2 encoder -> 7x7x2048 grid (49 visual tokens) -> Transformer decoder.
+# Run: python -m src.cli train --task caption --config configs/caption_transformer.yaml
+# Variants:
+#   from-scratch encoder    --set model.encoder_checkpoint=outputs/runs/cls_scratch/best.pt experiment=caption_transformer_scratch_enc
+#   greedy test decoding    --set eval.beam_size=1
+experiment: caption_transformer
+seed: 42
+device: auto
+output_dir: outputs/runs
+
+data:
+  source: hf
+  hf_train: Multimodal-Fatima/CUB_train
+  hf_test: Multimodal-Fatima/CUB_test
+  cache_dir: null
+  image_size: 224
+  val_fraction: 0.15               # SAME split as Milestone 1
+  split_dir: outputs/splits
+  batch_size: 32                   # images per batch; x captions_per_image sentences
+  num_workers: 4
+  captions_per_image: 5            # captions sampled per image per epoch (encoder runs once per image)
+  min_freq: 5                      # vocabulary: train words seen >= 5 times, the rest -> <unk>
+  max_vocab: null
+  max_len: 30                      # words; p95 caption length is 24 (EDA)
+  min_words: 3
+  max_words: 50
+  fix_typos: true                  # filtered map: real English words and inflections removed
+  typo_map: outputs/eda/typo_map.json     # re-checked against an English dictionary when loaded
+  max_items: null
+
+model:
+  encoder_checkpoint: outputs/runs/cls_transfer_resnet50/best.pt
+  freeze_encoder: true             # required by the brief
+  decoder: transformer
+  decoder_args:
+    d_model: 512
+    n_heads: 8
+    n_layers: 3
+    ff_dim: 2048
+    dropout: 0.1
+
+train:
+  epochs: 20
+  optimizer: adamw
+  lr: 0.0003
+  weight_decay: 0.01
+  scheduler: cosine
+  warmup_epochs: 2                 # transformers are unstable without warm-up
+  label_smoothing: 0.1
+  grad_clip: 1.0
+  amp: true
+  monitor: cider                   # validation metric (greedy decoding) that selects best.pt
+  val_max_batches: null            # e.g. 10 to validate on a subset (faster epochs)
+  early_stopping_patience: 5
+
+eval:
+  beam_size: 3                     # final test decoding
+
+tracking:
+  backend: mlflow
+  project: pixels-to-language
+tags: [milestone2, caption, transformer]

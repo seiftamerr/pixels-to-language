@@ -162,7 +162,8 @@ def plot_training_curves(histories: dict[str, dict], path, title: str = "Trainin
     return _save(fig, path)
 
 
-def plot_model_comparison(rows: list[dict], metrics: list[str], path, title: str = "Model comparison") -> str:
+def plot_model_comparison(rows: list[dict], metrics: list[str], path, title: str = "Model comparison",
+                          ylim: tuple | None = (0, 1.05)) -> str:
     """rows: [{'name': ..., 'accuracy': ..., 'f1_macro': ...}, ...] -> grouped bars."""
     fig, ax = plt.subplots(figsize=(1.6 * len(rows) + 3, 4))
     width = 0.8 / len(metrics)
@@ -173,7 +174,8 @@ def plot_model_comparison(rows: list[dict], metrics: list[str], path, title: str
         for b, v in zip(bars, vals):
             ax.text(b.get_x() + b.get_width() / 2, v + 0.005, f"{v:.3f}", ha="center", fontsize=7, color=INK)
     ax.set_xticks(x, [r["name"] for r in rows], rotation=15, ha="right")
-    ax.set_ylim(0, 1.05)
+    if ylim is not None:
+        ax.set_ylim(*ylim)
     ax.set_ylabel("score")
     ax.set_title(title)
     ax.legend(ncol=len(metrics))
@@ -233,4 +235,23 @@ def plot_tuning_param_effects(summary: dict, path) -> str:
         ax.set_xlabel(k.split(".")[-1])
         ax.set_ylabel("val accuracy")
     fig.suptitle(f"Parameter effects ({summary['method']} search)", fontweight="bold", y=1.04)
+    return _save(fig, path)
+
+
+# ------------------------------------------------------- milestone 2 ---
+def plot_metric_curves(history: dict[str, list[float]], panels: list[tuple[str, ...]], path,
+                       title: str = "Training curves") -> str:
+    """One panel per tuple of history keys, e.g. [("train_loss", "val_loss"), ("val_bleu4",)].
+    Keys missing from the history are skipped, so the same call works for every task."""
+    panels = [tuple(k for k in p if k in history) for p in panels]
+    panels = [p for p in panels if p]
+    fig, axes = plt.subplots(1, len(panels), figsize=(5.2 * len(panels), 3.6), squeeze=False)
+    for ax, keys in zip(axes[0], panels):
+        for i, k in enumerate(keys):
+            ep = np.arange(1, len(history[k]) + 1)
+            ax.plot(ep, history[k], "--" if k.startswith("train") else "-", color=PALETTE[i % len(PALETTE)],
+                    lw=1.6, label=k)
+        ax.set(xlabel="epoch", title=" / ".join(keys))
+        ax.legend()
+    fig.suptitle(title, fontweight="bold", y=1.03)
     return _save(fig, path)

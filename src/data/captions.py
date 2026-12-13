@@ -134,23 +134,58 @@ def edit_distance(a: str, b: str) -> int:
     return d[-1][-1]
 
 
+_SUFFIXES = ("s", "es", "ed", "d", "ing", "y", "ey", "ly", "er")
+
+
+def is_inflection(a: str, b: str) -> bool:
+    """True if one word is the other plus a common English suffix (talon/talons, mix/mixed, orange/orangey):
+    such pairs are different word FORMS, not misspellings."""
+    short, long_ = sorted((a, b), key=len)
+    return any(long_ == short + suf for suf in _SUFFIXES) or (
+        short.endswith("e") and any(long_ == short[:-1] + suf for suf in ("ing", "y", "ed")))
+
+
+def load_english_dictionary() -> set[str] | None:
+    """NLTK `words` corpus (~235k lowercase words), downloaded on first use. None if unavailable."""
+    try:
+        import nltk
+
+        try:
+            from nltk.corpus import words
+            vocab = words.words()
+        except LookupError:
+            nltk.download("words", quiet=True)
+            from nltk.corpus import words
+            vocab = words.words()
+        return {w.lower() for w in vocab}
+    except Exception as e:  # offline / blocked: fall back to the frequency rule alone
+        print(f"[captions] English dictionary unavailable ({e!r}); typo detection uses frequencies only")
+        return None
+
+
 def find_probable_typos(
     counter: Counter,
     rare_max_freq: int = 2,
     common_min_freq: int = 50,
     min_ratio: float = 25.0,
     max_candidates: int = 20000,
+    dictionary: set[str] | None = None,
 ) -> dict[str, str]:
     """Detect probable misspellings: a RARE word one edit away from a COMMON word.
 
     Conservative on purpose (wrong "corrections" would damage clean captions):
       * the rare word is alphabetic, >= 4 letters and appears <= rare_max_freq times,
       * a common word (>= common_min_freq, and >= min_ratio x more frequent) is exactly ONE edit
-        away (insertion, deletion, substitution or swap of neighbours) and starts with the same letter.
+        away (insertion, deletion, substitution or swap of neighbours) and starts with the same letter,
+      * the rare word is NOT a real English word (`dictionary`) and not an inflection of the common word.
+    The frequency rule alone is not enough: Milestone 1 produced wrong fixes such as bald->band,
+    grab->gray and talon->talons, because a rare REAL word one letter away from a common word looks
+    exactly like a typo. The dictionary + inflection checks remove those.
     The mapping is saved by the EDA step so a human can review it before it is trusted.
     """
     common = {w: f for w, f in counter.items() if f >= common_min_freq and len(w) >= 4}
-    rare = [w for w, f in counter.items() if f <= rare_max_freq and len(w) >= 4 and w.isalpha() and w not in common]
+    rare = [w for w, f in counter.items() if f <= rare_max_freq and len(w) >= 4 and w.isalpha() and w not in common
+            and (dictionary is None or w not in dictionary)]
     by_first: dict[str, list[str]] = {}
     for w in common:
         by_first.setdefault(w[0], []).append(w)
@@ -161,8 +196,16 @@ def find_probable_typos(
         for c in by_first.get(w[0], []):
             if abs(len(c) - len(w)) > 1 or common[c] < min_ratio * counter[w]:
                 continue
+            if is_inflection(w, c):
+                continue
             if edit_distance(w, c) == 1 and common[c] > best_f:
                 best, best_f = c, common[c]
         if best is not None:
             typo_map[w] = best
     return typo_map
+
+
+def filter_typo_map(typo_map: dict[str, str], dictionary: set[str] | None) -> dict[str, str]:
+    """Apply the dictionary + inflection checks to an existing map (e.g. the Milestone 1 typo_map.json)."""
+    return {w: c for w, c in typo_map.items()
+            if not is_inflection(w, c) and (dictionary is None or w not in dictionary)}

@@ -1,5 +1,9 @@
 # Milestone 2 plan (deadline 18 Dec): how Milestone 1 plugs in
 
+> Status: implemented on the `milestone2` branch. Commands and ablations: `docs/MILESTONE2_RUNBOOK.md`.
+> Differences from this plan: the gray input is rendered from L back to RGB (no stem change), SSIM and a
+> colourfulness ratio are reported, the caption vocabulary uses min_freq 5 with the typo map OFF, and METEOR is not used.
+
 The Encoder interface already exposes what both tasks need:
 `forward_stages(x)` -> 5 maps at strides 2/4/8/16/32 (U-Net skips), `forward_map(x)` -> last map, `forward(x)` -> vector.
 

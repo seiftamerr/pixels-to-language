@@ -182,3 +182,30 @@ def build_eval_loader_for_split(cfg: dict, split_name: str):
 
 def make_dir_for(path: str | Path) -> Path:
     return ensure_dir(Path(path).parent)
+
+
+def load_raw_with_split(cfg: dict) -> dict:
+    """Raw HF splits + the SAME saved train/val split the classifier used (Milestone 2 re-uses it).
+
+    Re-using the split matters: the encoder never saw the validation images during Task 1.2, so
+    validation scores of the colorizer/captioner built on that encoder stay honest.
+    """
+    d = cfg["data"]
+    seed = cfg.get("seed", 42)
+    train_raw, test_raw = load_raw_splits(d)
+    class_names = build_label_space(train_raw, test_raw)
+    train_labels = labels_as_indices(train_raw, class_names)
+    split_path = Path(d.get("split_dir", "outputs/splits")) / f"split_seed{seed}_val{d.get('val_fraction', 0.15)}.json"
+    split = get_or_create_split(train_labels, d.get("val_fraction", 0.15), seed, split_path)
+    return {"train_raw": train_raw, "test_raw": test_raw, "class_names": class_names, "split": split,
+            "indices": {"train": split["train"], "val": split["val"], "test": list(range(len(test_raw)))}}
+
+
+def raw_for(bundle: dict, split_name: str):
+    return bundle["test_raw"] if split_name == "test" else bundle["train_raw"]
+
+
+def open_rgb(img) -> Image.Image:
+    if not isinstance(img, Image.Image):
+        img = Image.open(img)
+    return img.convert("RGB")

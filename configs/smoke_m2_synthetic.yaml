@@ -1,0 +1,44 @@
+# 1-minute dry run of BOTH Milestone 2 tasks on SYNTHETIC data (no download, CPU is fine):
+#   python -m src.cli train --task colorization --config configs/smoke_m2_synthetic.yaml
+#   python -m src.cli train --task caption      --config configs/smoke_m2_synthetic.yaml
+# (uses a random-init ResNet-18 encoder; the real configs load the Task 1.2 checkpoint instead)
+experiment: smoke_m2
+seed: 0
+device: auto
+output_dir: outputs/smoke
+
+data:
+  source: synthetic
+  synthetic_classes: 6
+  synthetic_per_class: 16
+  image_size: 64
+  val_fraction: 0.25
+  split_dir: outputs/smoke/splits
+  batch_size: 16
+  num_workers: 0
+  captions_per_image: 3
+  min_freq: 1
+  max_len: 12
+
+model:
+  encoder: resnet18
+  pretrained: false
+  freeze_encoder: false
+  decoder_channels: [64, 32, 32, 16, 16]
+  decoder: lstm_attention
+  decoder_args: {embed_dim: 64, hidden: 128, att_dim: 64}
+
+train:
+  epochs: 3
+  optimizer: adam
+  lr: 0.002
+  encoder_lr_mult: 1.0
+  warmup_epochs: 1
+  amp: false
+  early_stopping_patience: 0
+
+eval:
+  beam_size: 3
+
+tracking:
+  backend: none

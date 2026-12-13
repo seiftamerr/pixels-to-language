@@ -34,3 +34,12 @@ def test_noisy_detection():
     assert len(problems["empty_or_too_short"]) == 1
     assert len(problems["non_ascii"]) == 1
     assert len(problems["contains_digits"]) == 1
+
+
+def test_typo_filter_keeps_real_words_and_inflections():
+    from src.data.captions import filter_typo_map, is_inflection
+
+    m = {"bald": "band", "talon": "talons", "whte": "white", "borwn": "brown", "mixes": "mixed"}
+    assert is_inflection("talon", "talons") and not is_inflection("whte", "white")
+    out = filter_typo_map(m, dictionary={"bald", "talon", "band", "white", "brown"})
+    assert out == {"whte": "white", "borwn": "brown", "mixes": "mixed"}

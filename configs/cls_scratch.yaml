@@ -41,7 +41,7 @@ train:
   early_stopping_patience: 20
 
 tracking:
-  backend: wandb                   # wandb | none  (a local metrics.jsonl is ALWAYS written too)
+  backend: mlflow                  # mlflow | wandb | none  (a local metrics.jsonl is ALWAYS written too)
   project: pixels-to-language
   entity: null
   mode: online                     # online | offline | disabled

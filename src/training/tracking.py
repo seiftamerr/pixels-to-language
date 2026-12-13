@@ -91,6 +91,56 @@ class WandbTracker(Tracker):
             self.run = None
 
 
+class MlflowTracker(Tracker):
+    """MLflow (local ./mlruns by default, no account needed): `mlflow ui` then shows every run,
+    its parameters, metric curves and saved figures, which is what the report screenshots need."""
+
+    def __init__(self, experiment: str = "pixels-to-language", tracking_uri: str | None = None):
+        import mlflow
+
+        self.mlflow = mlflow
+        if tracking_uri:
+            mlflow.set_tracking_uri(tracking_uri)
+        mlflow.set_experiment(experiment)
+        self.active = False
+
+    @staticmethod
+    def _flat(d: dict, prefix: str = "") -> dict:
+        out = {}
+        for k, v in d.items():
+            key = f"{prefix}{k}"
+            if isinstance(v, dict):
+                out.update(MlflowTracker._flat(v, key + "."))
+            else:
+                out[key] = str(v)[:500]
+        return out
+
+    def start(self, run_name, config, group=None, tags=None):
+        self.mlflow.start_run(run_name=run_name)
+        self.active = True
+        self.mlflow.log_params(self._flat(config))
+        self.mlflow.set_tags({"group": group or "", **{f"tag.{t}": "1" for t in (tags or [])}})
+
+    def log(self, metrics, step):
+        if self.active:
+            self.mlflow.log_metrics({k.replace("/", "_"): float(v) for k, v in metrics.items()}, step=step)
+
+    def log_summary(self, summary):
+        if self.active:
+            nums = {f"final_{k.replace('/', '_')}": float(v) for k, v in summary.items()
+                    if isinstance(v, (int, float)) and v is not None}
+            self.mlflow.log_metrics(nums)
+
+    def log_file(self, path):
+        if self.active and Path(path).exists():
+            self.mlflow.log_artifact(str(path))
+
+    def finish(self):
+        if self.active:
+            self.mlflow.end_run()
+            self.active = False
+
+
 class CompositeTracker(Tracker):
     def __init__(self, trackers: list[Tracker]):
         self.trackers = trackers
@@ -112,7 +162,7 @@ class CompositeTracker(Tracker):
 
 
 def build_tracker(tracking_cfg: dict | None, run_dir: str | Path) -> Tracker:
-    """`tracking.backend`: wandb | none.  W&B problems never crash training (falls back to local)."""
+    """`tracking.backend`: wandb | mlflow | none. Tracker problems never crash training (falls back to local)."""
     trackers: list[Tracker] = [JsonlTracker(run_dir)]
     cfg = tracking_cfg or {}
     if cfg.get("backend", "none") == "wandb":
@@ -123,4 +173,9 @@ def build_tracker(tracking_cfg: dict | None, run_dir: str | Path) -> Tracker:
                                          cfg.get("mode", "online")))
         except ImportError:
             print("[tracking] wandb not installed -> logging locally only")
+    elif cfg.get("backend") == "mlflow":
+        try:
+            trackers.append(MlflowTracker(cfg.get("project", "pixels-to-language"), cfg.get("tracking_uri")))
+        except ImportError:
+            print("[tracking] mlflow not installed -> logging locally only")
     return CompositeTracker(trackers)

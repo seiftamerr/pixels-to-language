@@ -1,0 +1,47 @@
+# Task 2.1 colorization: U-Net whose encoder is the Task 1.2 fine-tuned ResNet-50 (best.pt of cls_transfer).
+# Run: python -m src.cli train --task colorization --config configs/color_unet_transfer.yaml
+# Variants (one flag each, see docs/MILESTONE2_RUNBOOK.md):
+#   frozen encoder           --set model.freeze_encoder=true experiment=color_unet_transfer_frozen
+#   ImageNet-only encoder    --set model.encoder_checkpoint=null model.encoder=resnet50 model.pretrained=true experiment=color_unet_imagenet
+#   MSE instead of L1        --set train.loss=mse experiment=color_unet_transfer_mse
+experiment: color_unet_transfer
+seed: 42
+device: auto
+output_dir: outputs/runs
+
+data:
+  source: hf
+  hf_train: Multimodal-Fatima/CUB_train
+  hf_test: Multimodal-Fatima/CUB_test
+  cache_dir: null
+  image_size: 224
+  val_fraction: 0.15               # SAME split as Milestone 1 (the encoder never saw val images)
+  split_dir: outputs/splits
+  batch_size: 32
+  num_workers: 4
+  drop_grayscale: true             # the 8 grayscale CUB photos have no colour target
+  max_items: null                  # e.g. 500 for a quick try
+
+model:
+  encoder_checkpoint: outputs/runs/cls_transfer_resnet50/best.pt   # architecture + weights from Task 1.2
+  freeze_encoder: false
+  decoder_channels: [256, 128, 64, 48, 32]   # strides 16, 8, 4, 2, 1
+  dropout: 0.0
+
+train:
+  epochs: 25
+  optimizer: adamw
+  lr: 0.001                        # decoder
+  encoder_lr_mult: 0.1             # encoder learns 10x slower (it is already trained)
+  weight_decay: 0.0001
+  scheduler: cosine
+  warmup_epochs: 1
+  loss: l1                         # l1 | smooth_l1 | mse  (L1 desaturates less than MSE)
+  grad_clip: 1.0
+  amp: true
+  early_stopping_patience: 6
+
+tracking:
+  backend: mlflow                  # mlflow | wandb | none  (a local metrics.jsonl is ALWAYS written too)
+  project: pixels-to-language
+tags: [milestone2, colorization, transfer]

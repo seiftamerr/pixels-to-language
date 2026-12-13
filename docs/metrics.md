@@ -15,18 +15,33 @@
 
 Macro averaging treats all 200 classes equally; this is the right default for CUB (about 30 train images per class).
 
-## Colorization (Milestone 2)
+## Colorization (Milestone 2) — `src/evaluation/colorization_metrics.py`
+
+All scores are computed on the RGB image rebuilt from the input L and the predicted ab, at the model resolution.
+Every evaluation also scores the **gray baseline** (a = b = 0, i.e. the input itself) on the same images.
 
 | Metric | Definition | Reading |
 |---|---|---|
-| **MAE** | mean absolute pixel difference between prediction and ground truth (on ab channels and on RGB) | lower is better; ignores perceptual quality |
-| **PSNR** | 10 log10(MAX^2 / MSE) in dB | higher is better; 20-30 dB is typical for colorization; blind to realism (a grey-ish "safe" colorization scores well) |
-| **SSIM** (optional) | structural similarity | catches structure/contrast changes PSNR misses |
+| **PSNR** (dB) | 10 log10(1 / MSE), RGB in [0,1], per image then averaged | higher is better. Compare to the gray baseline, not to 0: the baseline already scores ~20+ dB because L is exact. PSNR is blind to realism: a gray-ish "safe" colorization scores well |
+| **SSIM** | structural similarity, 11x11 Gaussian window (Wang et al., 2004) | close to 1 for any colorization because structure comes from L; useful mainly to check the decoder does not blur/shift edges |
+| **MAE** (RGB, x255) | mean absolute pixel error | lower is better, in grey levels |
+| **MAE_ab** (Lab units) | mean absolute error on the colour channels only | the purest "how wrong are the colours" number |
+| **Colourfulness ratio** | Hasler & Suesstrunk colourfulness of prediction / of ground truth | ~1 = natural saturation; << 1 = desaturated/brownish output (the classic L1/L2 failure). PSNR alone hides this |
 
-## Captioning (Milestone 2)
+Why L1 (default) and not MSE: with several plausible colours (a bird can be red or blue), MSE predicts their mean (gray-brown),
+L1 their median, which desaturates less. Compare both (`--set train.loss=mse`) and report the colourfulness ratio.
+
+## Captioning (Milestone 2) — `src/evaluation/caption_metrics.py`
+
+All metrics use **all cleaned references** of an image (up to 10).
 
 | Metric | Definition | Reading |
 |---|---|---|
-| **BLEU-1..4** | n-gram precision against all 10 references with brevity penalty | BLEU-4 is strict; CUB captions are short and similar, so scores are moderate |
-| **ROUGE-L** | longest-common-subsequence F-score | rewards word order overlap |
-| **METEOR / CIDEr** (optional) | synonym-aware / TF-IDF-weighted consensus | CIDEr is the standard captioning metric |
+| **BLEU-1..4** | corpus-level clipped n-gram precision with brevity penalty (NLTK `corpus_bleu`) | BLEU-1 ~ right words, BLEU-4 ~ right phrases. CUB captions are formulaic, so BLEU is high-ish even for generic captions; read it with CIDEr |
+| **ROUGE-L** | LCS-based F-measure (beta = 1.2), best reference per image | rewards the right words in the right order |
+| **CIDEr-D** | TF-IDF weighted n-gram cosine similarity, clipped, Gaussian length penalty, x10 | the most content-sensitive: generic phrases ("this bird has") are down-weighted, specific ones ("red crown") count. Used to select `best.pt` |
+| **mean_length, distinct_words, unique_captions_ratio** | diagnostics | a model that writes the same sentence for every bird gets a decent BLEU but a tiny `unique_captions_ratio`: check it |
+| **teacher-forced loss** | cross-entropy on the first reference | the validation curve plotted next to the training loss |
+
+ROUGE-L and CIDEr-D are implemented in Python following the COCO caption toolkit; tokenisation differs slightly from the
+Java toolkit (we use the cleaned, lowercased captions), so mention this when comparing to published numbers.

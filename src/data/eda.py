@@ -147,7 +147,8 @@ def run_eda(cfg: dict) -> dict:
 
     # ----- 3. captions ---------------------------------------------------------------
     cap_tr = analyse_captions(train_raw, "train")
-    typo_map = C.find_probable_typos(cap_tr["raw_counter"])
+    dictionary = C.load_english_dictionary() if get_by_path(cfg, "eda.typo_dictionary", True) else None
+    typo_map = C.find_probable_typos(cap_tr["raw_counter"], dictionary=dictionary)
     save_json(typo_map, out / "typo_map.json")
     use_typo_map = bool(get_by_path(cfg, "eda.fix_typos", True))
     cap_tr = analyse_captions(train_raw, "train", typo_map if use_typo_map else None)

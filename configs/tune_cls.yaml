@@ -39,7 +39,7 @@ train:
   early_stopping_patience: 0
 
 tracking:
-  backend: wandb
+  backend: mlflow                  # mlflow (local ./mlruns, no login) | wandb | none
   project: pixels-to-language
   entity: null
   mode: online

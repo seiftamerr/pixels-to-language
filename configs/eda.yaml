@@ -14,3 +14,4 @@ eda:
   output_dir: outputs/eda
   max_images: null                 # set e.g. 500 for a quick look; null = scan every image
   fix_typos: true                  # apply the conservative typo map to captions
+  typo_dictionary: true            # skip real English words (NLTK words corpus); fixes bald->band etc.

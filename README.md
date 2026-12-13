@@ -5,8 +5,8 @@ CSE 485 / CSE 488 Deep Learning final project (Ain Shams University). One visual
 
 | Milestone | Tasks | Status |
 |---|---|---|
-| 1 (due 1 Nov) | EDA, classification, encoder training, tuning, Grad-CAM | code complete, **needs real runs on a GPU** |
-| 2 (due 18 Dec) | Colorization, captioning | planned (see `docs/MILESTONE2_PLAN.md`) |
+| 1 (due 1 Nov) | EDA, classification, encoder training, tuning, Grad-CAM | done (scratch 49.6% / ResNet-50 82.4% test acc); open items in `docs/PHASE1_REVIEW.md` |
+| 2 (due 18 Dec) | Colorization, captioning | code complete and tested on synthetic data, **needs real runs on a GPU** (`docs/MILESTONE2_RUNBOOK.md`) |
 
 ## 1. Setup
 
@@ -57,7 +57,30 @@ python -m src.cli predict --task classification --checkpoint outputs/runs/cls_tr
 ```
 
 Any config value can be overridden from the command line: `--set train.lr=0.0005 data.batch_size=16`.
-Colorization and captioning commands are added in Milestone 2 (`--task colorization`, `--task caption`).
+
+## 2b. Milestone 2: exact commands
+
+Needs the Milestone 1 checkpoints at `outputs/runs/cls_transfer_resnet50/best.pt` and `outputs/runs/cls_scratch/best.pt`
+(the encoder of Task 1.2 is the backbone of both tasks). Variants and ablations: `docs/MILESTONE2_RUNBOOK.md`.
+On Colab, `notebooks/Milestone2_Colab.ipynb` runs all of it (plus the open Milestone 1 items) section by section.
+
+```bash
+# Task 2.1  colorization: U-Net on the Task 1.2 encoder, Lab colour space (predict ab from L)
+python -m src.cli train    --task colorization --config configs/color_unet_transfer.yaml
+python -m src.cli train    --task colorization --config configs/color_unet_scratch.yaml
+python -m src.cli evaluate --task colorization --checkpoint outputs/runs/color_unet_transfer/best.pt --split test
+python -m src.cli predict  --task colorization --checkpoint outputs/runs/color_unet_transfer/best.pt --image bird.jpg
+
+# Task 2.2  captioning: FROZEN Task 1.2 encoder -> LSTM with attention | Transformer decoder
+python -m src.cli train    --task caption --config configs/caption_lstm.yaml
+python -m src.cli train    --task caption --config configs/caption_transformer.yaml
+python -m src.cli evaluate --task caption --checkpoint outputs/runs/caption_lstm/best.pt --split test --beam-size 3
+python -m src.cli predict  --task caption --checkpoint outputs/runs/caption_lstm/best.pt --image bird.jpg --out outputs/attention.png
+
+# comparisons and benchmark
+python -m src.cli compare  --task caption --runs outputs/runs/caption_lstm outputs/runs/caption_transformer --out outputs/comparison_caption
+python -m src.cli benchmark --task caption --config configs/caption_lstm.yaml --model Salesforce/blip-image-captioning-base
+```
 
 ## 3. Repository layout
 
@@ -66,11 +89,13 @@ configs/        YAML run settings (one file = one experiment)
 notebooks/      experiments only; NOT part of the final code
 src/
   data/         cub.py (loading, splits), captions.py (cleaning), transforms.py, eda.py, synthetic.py
-  models/       base.py (Encoder interface), registry.py, scratch_cnn.py, pretrained.py, classifier.py
-  training/     trainer.py, tracking.py (W&B + local JSONL), tuning.py (grid / random / optuna)
-  evaluation/   metrics.py, evaluate.py
-  visualization/plots.py, gradcam.py
-  tasks/        classification.py (glue used by the CLI); M2 adds colorization.py, captioning.py
+                captioning.py, vocab.py (M2 captions), colorization.py, color.py (Lab conversion)
+  models/       base.py (Encoder interface), registry.py, scratch_cnn.py, pretrained.py, classifier.py,
+                loading.py (re-use a Task 1.2 checkpoint), unet.py (colorizer), captioner.py (LSTM/Transformer)
+  training/     trainer.py, base_trainer.py (M2 template), tracking.py (W&B / MLflow / JSONL), tuning.py
+  evaluation/   metrics.py, evaluate.py, colorization_metrics.py, caption_metrics.py, benchmark.py
+  visualization/plots.py, gradcam.py, colorization.py, captioning.py (examples + attention maps)
+  tasks/        classification.py, colorization.py, captioning.py (glue used by the CLI)
   cli.py        python -m src.cli <command>
 tests/          pytest (unit + end-to-end smoke test on synthetic data)
 docs/           metrics, runbook, report outline, experiment log, team workflow, plans
@@ -90,8 +115,9 @@ training loop.
 
 ## 5. Verification status (read before trusting numbers)
 
-* Verified here: `pytest` (19 tests) and every CLI command end to end on **synthetic** data with the CUB schema
-  (`configs/smoke_synthetic.yaml`, runs in ~1 min on CPU).
+* Verified here: `pytest` (31 tests) and every CLI command end to end on **synthetic** data with the CUB schema
+  (`configs/smoke_synthetic.yaml`, `configs/smoke_m2_synthetic.yaml`, ~1 min on CPU). On synthetic data both caption
+  decoders learn image-conditioned captions (BLEU-4 ~0.99) and the colorizer beats the gray baseline.
 * NOT yet verified (needs internet + GPU, run it first on Kaggle/Colab): downloading the real
   `Multimodal-Fatima/CUB_*` datasets (column handling is written from the project brief), ImageNet weight download,
   mixed precision on CUDA, online W&B logging, and every accuracy number. Treat the first real EDA run as the check
@@ -110,3 +136,15 @@ Filled in after the real runs (see `outputs/comparison/model_comparison.csv`).
 | Scratch CNN | TODO | TODO | TODO | TODO |
 | ResNet-50 random init | TODO | TODO | TODO | TODO |
 | ResNet-50 pretrained (tuned) | TODO | TODO | TODO | TODO |
+
+| Colorization | PSNR | SSIM | MAE_ab | Colourfulness ratio |
+|---|---|---|---|---|
+| Gray baseline (a=b=0) | TODO | TODO | TODO | 0 |
+| U-Net, scratch encoder | TODO | TODO | TODO | TODO |
+| U-Net, ResNet-50 encoder | TODO | TODO | TODO | TODO |
+
+| Captioning (test, beam 3) | BLEU-1 | BLEU-4 | ROUGE-L | CIDEr-D |
+|---|---|---|---|---|
+| LSTM + attention | TODO | TODO | TODO | TODO |
+| Transformer | TODO | TODO | TODO | TODO |
+| BLIP base, zero-shot (benchmark) | TODO | TODO | TODO | TODO |

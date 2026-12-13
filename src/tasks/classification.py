@@ -176,7 +176,9 @@ def compare_runs(run_dirs: list[str], out_dir: str | Path) -> list[dict]:
         h = load_json(d / "history.json")["history"]
         name = d.name
         histories[name] = h
-        t = s.get("test", {})
+        t = s.get("test") or {}
+        if not t and (d / "test_metrics.json").exists():  # runs trained with final_test=False + `evaluate`
+            t = load_json(d / "test_metrics.json")
         rows.append({
             "name": name,
             "params_M": s["n_params"] / 1e6,
