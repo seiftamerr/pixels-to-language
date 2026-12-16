@@ -1,0 +1,77 @@
+[
+  {
+    "true": "California Gull",
+    "predicted": "Western Gull",
+    "count": 11
+  },
+  {
+    "true": "Common Tern",
+    "predicted": "Forsters Tern",
+    "count": 10
+  },
+  {
+    "true": "Long tailed Jaeger",
+    "predicted": "Pomarine Jaeger",
+    "count": 9
+  },
+  {
+    "true": "Least Flycatcher",
+    "predicted": "Acadian Flycatcher",
+    "count": 9
+  },
+  {
+    "true": "Ruby throated Hummingbird",
+    "predicted": "Anna Hummingbird",
+    "count": 8
+  },
+  {
+    "true": "California Gull",
+    "predicted": "Ring billed Gull",
+    "count": 8
+  },
+  {
+    "true": "American Crow",
+    "predicted": "Fish Crow",
+    "count": 8
+  },
+  {
+    "true": "Common Raven",
+    "predicted": "American Crow",
+    "count": 8
+  },
+  {
+    "true": "Tree Sparrow",
+    "predicted": "House Sparrow",
+    "count": 7
+  },
+  {
+    "true": "Common Tern",
+    "predicted": "Artic Tern",
+    "count": 7
+  },
+  {
+    "true": "Glaucous winged Gull",
+    "predicted": "Western Gull",
+    "count": 7
+  },
+  {
+    "true": "Western Wood Pewee",
+    "predicted": "Olive sided Flycatcher",
+    "count": 7
+  },
+  {
+    "true": "Western Wood Pewee",
+    "predicted": "Least Flycatcher",
+    "count": 7
+  },
+  {
+    "true": "Philadelphia Vireo",
+    "predicted": "Warbling Vireo",
+    "count": 7
+  },
+  {
+    "true": "Chuck will Widow",
+    "predicted": "Whip poor Will",
+    "count": 6
+  }
+]

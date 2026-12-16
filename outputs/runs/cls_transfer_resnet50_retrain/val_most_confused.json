@@ -1,0 +1,77 @@
+[
+  {
+    "true": "Artic Tern",
+    "predicted": "Common Tern",
+    "count": 2
+  },
+  {
+    "true": "Shiny Cowbird",
+    "predicted": "American Crow",
+    "count": 2
+  },
+  {
+    "true": "Horned Grebe",
+    "predicted": "Eared Grebe",
+    "count": 2
+  },
+  {
+    "true": "Yellow throated Vireo",
+    "predicted": "Pine Warbler",
+    "count": 2
+  },
+  {
+    "true": "Common Tern",
+    "predicted": "Forsters Tern",
+    "count": 2
+  },
+  {
+    "true": "Fish Crow",
+    "predicted": "Groove billed Ani",
+    "count": 2
+  },
+  {
+    "true": "Western Wood Pewee",
+    "predicted": "Sayornis",
+    "count": 2
+  },
+  {
+    "true": "Whip poor Will",
+    "predicted": "Nighthawk",
+    "count": 2
+  },
+  {
+    "true": "Forsters Tern",
+    "predicted": "Least Tern",
+    "count": 2
+  },
+  {
+    "true": "Parakeet Auklet",
+    "predicted": "Crested Auklet",
+    "count": 2
+  },
+  {
+    "true": "American Crow",
+    "predicted": "Fish Crow",
+    "count": 2
+  },
+  {
+    "true": "Green Kingfisher",
+    "predicted": "Belted Kingfisher",
+    "count": 1
+  },
+  {
+    "true": "Louisiana Waterthrush",
+    "predicted": "Northern Waterthrush",
+    "count": 1
+  },
+  {
+    "true": "Bobolink",
+    "predicted": "Field Sparrow",
+    "count": 1
+  },
+  {
+    "true": "Yellow throated Vireo",
+    "predicted": "Bay breasted Warbler",
+    "count": 1
+  }
+]

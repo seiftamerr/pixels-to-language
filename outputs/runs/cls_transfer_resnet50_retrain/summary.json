@@ -1,0 +1,31 @@
+{
+  "run": "cls_transfer_resnet50_retrain",
+  "best_val_accuracy": 0.8366666666666667,
+  "best_epoch": 28,
+  "train_seconds": 2314.548546075821,
+  "epochs_run": 30,
+  "n_params": 23917832,
+  "checkpoint": "outputs/runs/cls_transfer_resnet50_retrain/best.pt",
+  "test": {
+    "accuracy": 0.8312046945115636,
+    "top5_accuracy": 0.9532274767000345,
+    "precision_macro": 0.8349138042832991,
+    "recall_macro": 0.8328572332230109,
+    "f1_macro": 0.8300125035152845,
+    "precision_weighted": 0.8346336968097353,
+    "recall_weighted": 0.8312046945115636,
+    "f1_weighted": 0.8291098153556541,
+    "loss": 0.9867175901434032
+  },
+  "val": {
+    "accuracy": 0.8366666666666667,
+    "top5_accuracy": 0.9566666666666667,
+    "precision_macro": 0.8519166666666667,
+    "recall_macro": 0.835,
+    "f1_macro": 0.8308403818403818,
+    "precision_weighted": 0.8547949735449735,
+    "recall_weighted": 0.8366666666666667,
+    "f1_weighted": 0.8330786189119523,
+    "loss": 1.0119107182820637
+  }
+}
