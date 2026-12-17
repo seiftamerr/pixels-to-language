@@ -81,36 +81,80 @@ def collate_eval(batch):
     return {"images": torch.stack([b[0] for b in batch]), "index": [b[1] for b in batch]}
 
 
-def build_caption_data(cfg: dict, vocab: Vocabulary | None = None) -> dict:
+def build_caption_data(
+    cfg: dict,
+    vocab: Vocabulary | None = None,
+    include_test: bool = True,
+) -> dict:
+    """Build caption datasets; set include_test=False for training/tuning without test access."""
     d = cfg["data"]
-    b = load_raw_with_split(cfg)
+    b = load_raw_with_split(cfg, include_test=include_test)
     typo_map = None
     if d.get("fix_typos") and d.get("typo_map"):
-        # re-check the map on load: the Milestone 1 map still contains real words (bald->band, grab->gray)
         typo_map = filter_typo_map(load_json(d["typo_map"]), load_english_dictionary())
+
     max_items = d.get("max_items")
+    split_names = ["train", "val"] + (["test"] if include_test else [])
     caps = {}
-    for name in ("train", "val", "test"):
+    for name in split_names:
         idx = b["indices"][name][: max_items or None]
-        caps[name] = load_clean_captions(raw_for(b, name), idx, typo_map, d.get("min_words", 3),
-                                         d.get("max_words", 50))
+        caps[name] = load_clean_captions(
+            raw_for(b, name), idx, typo_map,
+            d.get("min_words", 3), d.get("max_words", 50)
+        )
+
     if vocab is None:
-        vocab = Vocabulary.build((c for cs in caps["train"].values() for c in cs), d.get("min_freq", 5),
-                                 d.get("max_vocab"))
+        vocab = Vocabulary.build(
+            (c for cs in caps["train"].values() for c in cs),
+            d.get("min_freq", 5), d.get("max_vocab")
+        )
+
     size, max_len = d.get("image_size", 224), d.get("max_len", 30)
     k = int(d.get("captions_per_image", 5))
     datasets = {
-        "train": CaptionDataset(raw_for(b, "train"), caps["train"], vocab, caption_train_transform(size), max_len, k,
-                                cfg.get("seed", 42)),
-        "val": CaptionDataset(raw_for(b, "val"), caps["val"], vocab, build_eval_transform(size), max_len),
-        "test": CaptionDataset(raw_for(b, "test"), caps["test"], vocab, build_eval_transform(size), max_len),
+        "train": CaptionDataset(
+            raw_for(b, "train"), caps["train"], vocab,
+            caption_train_transform(size), max_len, k, cfg.get("seed", 42)
+        ),
+        "val": CaptionDataset(
+            raw_for(b, "val"), caps["val"], vocab,
+            build_eval_transform(size), max_len
+        ),
     }
+
+    if include_test:
+        datasets["test"] = CaptionDataset(
+            raw_for(b, "test"), caps["test"], vocab,
+            build_eval_transform(size), max_len
+        )
+
     bs, nw = d.get("batch_size", 32), d.get("num_workers", 2)
-    common = dict(num_workers=nw, pin_memory=torch.cuda.is_available(), persistent_workers=nw > 0)
+    common = dict(
+        num_workers=nw,
+        pin_memory=torch.cuda.is_available(),
+        persistent_workers=nw > 0
+    )
     loaders = {
-        "train": DataLoader(datasets["train"], bs, shuffle=True, drop_last=len(datasets["train"]) > bs,
-                            collate_fn=partial(collate_train, pad_id=vocab.pad), **common),
-        "val": DataLoader(datasets["val"], bs, shuffle=False, collate_fn=collate_eval, **common),
-        "test": DataLoader(datasets["test"], bs, shuffle=False, collate_fn=collate_eval, **common),
+        "train": DataLoader(
+            datasets["train"], bs, shuffle=True,
+            drop_last=len(datasets["train"]) > bs,
+            collate_fn=partial(collate_train, pad_id=vocab.pad), **common
+        ),
+        "val": DataLoader(
+            datasets["val"], bs, shuffle=False,
+            collate_fn=collate_eval, **common
+        ),
     }
-    return {"loaders": loaders, "datasets": datasets, "vocab": vocab, "split": b["split"]}
+
+    if include_test:
+        loaders["test"] = DataLoader(
+            datasets["test"], bs, shuffle=False,
+            collate_fn=collate_eval, **common
+        )
+
+    return {
+        "loaders": loaders,
+        "datasets": datasets,
+        "vocab": vocab,
+        "split": b["split"]
+    }

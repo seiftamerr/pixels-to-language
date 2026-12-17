@@ -1,0 +1,84 @@
+experiment: tune_captioning_resnet50_attention_lstm
+seed: 42
+device: auto
+output_dir: outputs/runs
+data:
+  source: hf
+  hf_train: Multimodal-Fatima/CUB_train
+  hf_test: Multimodal-Fatima/CUB_test
+  cache_dir: null
+  image_size: 224
+  val_fraction: 0.15
+  split_dir: outputs/splits
+  batch_size: 32
+  num_workers: 2
+  captions_per_image: 5
+  min_freq: 5
+  max_vocab: null
+  max_len: 30
+  min_words: 3
+  max_words: 50
+  fix_typos: true
+  typo_map: outputs/eda/typo_map.json
+  max_items: null
+model:
+  encoder_checkpoint: outputs/runs/cls_transfer_resnet50_retrain/best.pt
+  freeze_encoder: false
+  decoder: lstm_attention
+  decoder_args:
+    embed_dim: 256
+    hidden: 512
+    att_dim: 256
+    dropout: 0.5
+    att_reg: 1.0
+train:
+  epochs: 3
+  optimizer: adam
+  lr: 0.0004
+  encoder_lr_mult: 0.1
+  weight_decay: 0.0
+  scheduler: cosine
+  warmup_epochs: 1
+  label_smoothing: 0.0
+  grad_clip: 5.0
+  amp: true
+  monitor: cider
+  val_max_batches: null
+  early_stopping_patience: 0
+eval:
+  beam_size: 3
+tracking:
+  backend: none
+tags:
+- milestone2
+- caption
+- lstm
+tuning:
+  output_dir: outputs/tuning
+  budget_epochs: 3
+  n_trials: 6
+  random_space:
+    train.lr:
+      type: loguniform
+      low: 0.0001
+      high: 0.0008
+    train.encoder_lr_mult:
+      type: loguniform
+      low: 0.01
+      high: 0.3
+    train.weight_decay:
+      type: loguniform
+      low: 1.0e-07
+      high: 0.001
+    model.decoder_args.dropout:
+      type: uniform
+      low: 0.3
+      high: 0.6
+    model.decoder_args.hidden:
+      type: int
+      low: 384
+      high: 640
+    model.decoder_args.att_dim:
+      type: int
+      low: 128
+      high: 384

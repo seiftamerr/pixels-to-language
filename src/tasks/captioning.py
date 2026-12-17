@@ -18,6 +18,7 @@ from src.evaluation.caption_metrics import caption_metrics, cider_d
 from src.models.captioner import build_captioner
 from src.models.loading import encoder_arch, encoder_arch_cfg
 from src.training.base_trainer import BaseTrainer
+from src.training import tuning
 from src.training.tracking import build_tracker
 from src.utils import ensure_dir, get_device, load_json, save_json, seed_everything, with_overrides
 from src.visualization import plots
@@ -239,3 +240,94 @@ def compare_runs(run_dirs: list[str], out_dir: str | Path) -> list[dict]:
     plots.plot_model_comparison(rows, ["bleu1", "bleu4", "rougeL", "cider"], out / "caption_comparison.png",
                                 "Captioning: test-set comparison", ylim=None)
     return rows
+
+
+def tune(cfg: dict, method: str = "optuna") -> dict:
+    """Tune captioning hyperparameters using validation CIDEr only.
+
+    The training/validation data and vocabulary are built once and shared
+    across trials. The test split is never loaded.
+    """
+    tcfg = cfg["tuning"]
+    seed = int(cfg.get("seed", 42))
+    seed_everything(seed)
+
+    # Build the same training/validation split and vocabulary once.
+    data = build_caption_data(cfg, include_test=False)
+    vocab = data["vocab"]
+    loaders = data["loaders"]
+    datasets = data["datasets"]
+
+    out_dir = ensure_dir(
+        Path(tcfg.get("output_dir", "outputs/tuning"))
+        / f"{cfg.get('experiment', 'caption')}_{method}"
+    )
+    group = f"tuning-{cfg.get('experiment', 'caption')}-{method}"
+
+    def objective(params: dict, trial: int) -> float:
+        # Reproducible but independently initialized model for each trial.
+        seed_everything(seed + trial)
+
+        trial_cfg = with_overrides(cfg, params)
+        trial_cfg["train"]["epochs"] = int(tcfg.get("budget_epochs", 3))
+        trial_cfg["train"]["early_stopping_patience"] = 0
+        trial_cfg["train"]["monitor"] = "cider"
+
+        # Fresh model for every trial; same pretrained ResNet-50 checkpoint.
+        model, enc_info = build_captioner(
+            trial_cfg["model"], len(vocab), vocab.pad
+        )
+
+        trial_dir = ensure_dir(out_dir / f"trial_{trial}")
+        tracker = build_tracker(
+            {"backend": "none"}, trial_dir
+        )
+
+        trainer = None
+        try:
+            tracker.start(
+                f"{group}-t{trial}",
+                trial_cfg,
+                group=group,
+                tags=cfg.get("tags")
+            )
+
+            trainer = CaptionTrainer(
+                model,
+                loaders,
+                datasets,
+                vocab,
+                trial_cfg,
+                get_device(cfg.get("device", "auto")),
+                tracker,
+                trial_dir,
+                enc_info
+            )
+
+            # No model checkpoint is saved during tuning.
+            result = trainer.fit(save_checkpoint=False)
+
+            if result.best_score is None:
+                raise RuntimeError("Trial did not produce a validation CIDEr score.")
+
+            score = float(result.best_score)
+            tracker.log_summary({
+                "best_val_cider": score,
+                "best_epoch": result.best_epoch,
+                "epochs_run": result.epochs_run
+            })
+            return score
+
+        finally:
+            tracker.finish()
+            del trainer, model
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
+
+    strategy = tuning.build_strategy(method, tcfg, seed=seed)
+    summary = tuning.run_search(strategy, objective, out_dir)
+
+    if summary["best_params"] is None:
+        raise RuntimeError("All captioning tuning trials failed.")
+
+    return summary
