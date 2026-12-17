@@ -1,150 +1,283 @@
 # From Pixels to Language
 
-CSE 485 / CSE 488 Deep Learning final project (Ain Shams University). One visual encoder, three tasks on
-**CUB-200-2011**: (1) classification, (2) colorization, (3) captioning.
+**CSE 485 / CSE 488 — Deep Learning Final Project**  
+**Ain Shams University**
 
-| Milestone | Tasks | Status |
-|---|---|---|
-| 1 (due 1 Nov) | EDA, classification, encoder training, tuning, Grad-CAM | done (scratch 49.6% / ResNet-50 82.4% test acc); open items in `docs/PHASE1_REVIEW.md` |
-| 2 (due 18 Dec) | Colorization, captioning | code complete and tested on synthetic data, **needs real runs on a GPU** (`docs/MILESTONE2_RUNBOOK.md`) |
+An end-to-end deep learning project built around the **CUB-200-2011 bird dataset**. The project explores three image-understanding tasks:
 
-## 1. Setup
+1. **Image classification** — predict the bird species.
+2. **Image colorization** — generate color information from a grayscale image.
+3. **Image captioning** — describe the visual content with natural-language captions.
 
-```bash
-git clone <your-repo-url> && cd pixels-to-language
-python -m venv .venv && source .venv/bin/activate        # Windows: .venv\Scripts\activate
+The repository contains modular training and evaluation code, experiment configurations, notebooks, visualizations, and saved experiment artifacts.
+
+---
+
+## Project status
+
+| Component | Status |
+|---|---|
+| Classification — from-scratch baseline | Implemented and trained |
+| Classification — ResNet-50 transfer learning | Trained and evaluated |
+| Classification — Grad-CAM | Implemented; example visualizations generated |
+| Classification — hyperparameter search | Search workflow implemented; verify the final comparison against recorded artifacts |
+| Colorization — ResNet-50 U-Net | Trained and evaluated on the real test split |
+| Colorization — Optuna tuning | 8 trials completed; best configuration used for final training |
+| Captioning | Being completed by the project partner; integrate and verify the latest code and results |
+
+**Note:** Classification and colorization results below refer to the completed real-data runs. Captioning metrics are intentionally left out until the partner's implementation and evaluation artifacts have been integrated and verified.
+
+---
+
+## Results
+
+### Image classification
+
+The selected Phase 1 encoder is the **ImageNet-pretrained ResNet-50 transfer-learning model**.
+
+| Metric | Result |
+|---|---:|
+| Test accuracy | **83.12%** |
+| Top-5 test accuracy | **95.32%** |
+| Macro F1-score | **83.00%** |
+
+Selected checkpoint:
+
+\`\`\`text
+outputs/runs/cls_transfer_resnet50_retrain/best.pt
+\`\`\`
+
+This checkpoint is also used as the pretrained visual encoder for the colorization model.
+
+### Image colorization
+
+The colorization model uses a **U-Net decoder with a ResNet-50 encoder**. It receives the grayscale luminance channel and predicts the two chrominance channels in Lab color space.
+
+Optuna was used for an 8-trial hyperparameter search. The best trial achieved a validation PSNR of **24.4763 dB**. The selected parameters were then used to train a fresh final model.
+
+| Metric | Grayscale baseline | ResNet-50 U-Net |
+|---|---:|---:|
+| Test PSNR | 22.57 | **24.54** |
+| Test SSIM | 0.9254 | **0.9348** |
+| Test MAE | 15.00 | **11.21** |
+
+Additional colorization details:
+
+- Best validation PSNR: **24.6617 dB**
+- Best epoch: **24**
+- Training epochs completed: **25**
+- Test images evaluated: **5,790**
+- Predicted-to-ground-truth colorfulness ratio: **0.6434**
+
+The model improves over the grayscale baseline on PSNR, SSIM, and MAE. Its predictions are generally less saturated than the ground-truth images, consistent with the colorfulness ratio.
+
+Selected artifacts:
+
+\`\`\`text
+outputs/runs/color_unet_transfer/
+├── best.pt
+├── config.json
+├── curves.png
+├── history.json
+├── metrics.jsonl
+├── summary.json
+├── test_examples.png
+├── test_metrics.json
+└── tracker_summary.json
+\`\`\`
+
+Optuna study artifacts:
+
+\`\`\`text
+outputs/tuning/tune_colorization_resnet50_unet_optuna/
+\`\`\`
+
+### Image captioning
+
+Captioning is the remaining model task being completed by the project partner. Add the final architecture, checkpoint paths, evaluation metrics (including BLEU and ROUGE-L), and qualitative examples here after the partner's work has been pushed and verified.
+
+---
+
+## Repository structure
+
+\`\`\`text
+pixels-to-language/
+├── configs/             # YAML configurations for experiments
+├── docs/                # Project documentation and runbooks
+├── notebooks/           # Colab/Jupyter experiments
+├── outputs/
+│   ├── runs/            # Training runs, checkpoints, metrics, and figures
+│   └── tuning/          # Hyperparameter-search results
+├── src/
+│   ├── data/            # Dataset loading and preprocessing
+│   ├── models/          # Encoders and task-specific architectures
+│   ├── training/        # Training loops and experiment tracking
+│   ├── evaluation/      # Metrics and evaluation utilities
+│   ├── visualization/   # Grad-CAM and task visualizations
+│   ├── tasks/           # Task-level training/evaluation interfaces
+│   └── cli.py           # Command-line interface
+├── tests/               # Unit and smoke tests
+├── requirements.txt
+└── README.md
+\`\`\`
+
+---
+
+## Setup
+
+### Requirements
+
+- Python 3.10 or newer
+- PyTorch 2.2 or newer (install a CUDA-enabled build for GPU training)
+- Git
+- A CUDA-capable GPU is recommended for training. Google Colab or Kaggle GPU runtimes can be used.
+
+### Installation
+
+\`\`\`bash
+git clone https://github.com/seiftamerr/pixels-to-language.git
+cd pixels-to-language
+
+python -m venv .venv
+\`\`\`
+
+Activate the environment:
+
+\`\`\`bash
+# Windows
+.venv\\Scripts\\activate
+
+# Linux / macOS
+source .venv/bin/activate
+\`\`\`
+
+Install dependencies and run tests:
+
+\`\`\`bash
+python -m pip install --upgrade pip
 pip install -r requirements.txt
-wandb login                                              # optional; or set tracking.backend: none
-python -m pytest -q                                      # ~1-2 min, uses synthetic data, no download
-```
+python -m pytest -q
+\`\`\`
 
-Python 3.10+ and PyTorch 2.2+. A free Kaggle/Colab T4 GPU is enough (see `docs/KAGGLE.md`).
-The dataset (~1.1 GB) is downloaded automatically from Hugging Face on first use:
-`Multimodal-Fatima/CUB_train` and `Multimodal-Fatima/CUB_test`.
+Some workflows download the CUB dataset from Hugging Face on first use. Ensure the runtime has internet access and sufficient disk space.
 
-## 2. Milestone 1: exact commands
+---
 
-```bash
-# Task 1.1  EDA, cleaning, splits, augmentation figures  -> outputs/eda/, outputs/splits/
-python -m src.cli eda --config configs/eda.yaml
+## Running the project
 
-# Task 1.2  train the from-scratch baseline                -> outputs/runs/cls_scratch/
+The project uses configuration-driven workflows. The commands below show the main CLI entry points; check the corresponding YAML configuration and task implementation before launching a long training run.
+
+### Classification
+
+\`\`\`bash
+# Train the from-scratch classifier
 python -m src.cli train --task classification --config configs/cls_scratch.yaml
 
-# Task 1.2  transfer learning (ImageNet ResNet-50)         -> outputs/runs/cls_transfer_resnet50/
+# Train the ResNet-50 transfer-learning classifier
 python -m src.cli train --task classification --config configs/cls_transfer.yaml
 
-# Control: same ResNet-50 architecture, random init (isolates the effect of pretraining)
-python -m src.cli train --task classification --config configs/cls_transfer.yaml \
-    --set model.pretrained=false experiment=cls_resnet50_random_init
+# Evaluate the selected trained checkpoint
+python -m src.cli evaluate \\
+  --task classification \\
+  --checkpoint outputs/runs/cls_transfer_resnet50_retrain/best.pt \\
+  --split test
 
-# Hyperparameter tuning: Grid Search + Random Search (+ comparison)  -> outputs/tuning/
-python -m src.cli tune --task classification --config configs/tune_cls.yaml --method both
-#   optional Bayesian search:  --method all
+# Generate Grad-CAM visualizations
+python -m src.cli gradcam \\
+  --task classification \\
+  --checkpoint outputs/runs/cls_transfer_resnet50_retrain/best.pt
+\`\`\`
 
-# Evaluation (full metric suite) and Grad-CAM (correct + wrong predictions)
-python -m src.cli evaluate --task classification --checkpoint outputs/runs/cls_transfer_resnet50/best.pt --split test
-python -m src.cli gradcam  --task classification --checkpoint outputs/runs/cls_transfer_resnet50/best.pt
-python -m src.cli gradcam  --task classification --checkpoint outputs/runs/cls_scratch/best.pt
+### Colorization
 
-# Model comparison table + figures (scratch vs transfer vs control)
-python -m src.cli compare --runs outputs/runs/cls_scratch outputs/runs/cls_transfer_resnet50 \
-    outputs/runs/cls_resnet50_random_init --out outputs/comparison
+The final colorization model uses the trained ResNet-50 encoder checkpoint from classification.
 
-# Inference on one image (top-5 species + Grad-CAM overlay)
-python -m src.cli predict --task classification --checkpoint outputs/runs/cls_transfer_resnet50/best.pt \
-    --image path/to/bird.jpg --gradcam
-```
+\`\`\`bash
+# Train the colorization model
+python -m src.cli train \\
+  --task colorization \\
+  --config configs/color_unet_transfer.yaml
 
-Any config value can be overridden from the command line: `--set train.lr=0.0005 data.batch_size=16`.
+# Evaluate the final checkpoint
+python -m src.cli evaluate \\
+  --task colorization \\
+  --checkpoint outputs/runs/color_unet_transfer/best.pt \\
+  --split test
 
-## 2b. Milestone 2: exact commands
+# Colorize an image
+python -m src.cli predict \\
+  --task colorization \\
+  --checkpoint outputs/runs/color_unet_transfer/best.pt \\
+  --image path/to/bird.jpg
+\`\`\`
 
-Needs the Milestone 1 checkpoints at `outputs/runs/cls_transfer_resnet50/best.pt` and `outputs/runs/cls_scratch/best.pt`
-(the encoder of Task 1.2 is the backbone of both tasks). Variants and ablations: `docs/MILESTONE2_RUNBOOK.md`.
-On Colab, `notebooks/Milestone2_Colab.ipynb` runs all of it (plus the open Milestone 1 items) section by section.
+Optuna tuning configuration and results are stored in:
 
-```bash
-# Task 2.1  colorization: U-Net on the Task 1.2 encoder, Lab colour space (predict ab from L)
-python -m src.cli train    --task colorization --config configs/color_unet_transfer.yaml
-python -m src.cli train    --task colorization --config configs/color_unet_scratch.yaml
-python -m src.cli evaluate --task colorization --checkpoint outputs/runs/color_unet_transfer/best.pt --split test
-python -m src.cli predict  --task colorization --checkpoint outputs/runs/color_unet_transfer/best.pt --image bird.jpg
+\`\`\`text
+configs/tune_colorization.yaml
+outputs/tuning/tune_colorization_resnet50_unet_optuna/
+\`\`\`
 
-# Task 2.2  captioning: FROZEN Task 1.2 encoder -> LSTM with attention | Transformer decoder
-python -m src.cli train    --task caption --config configs/caption_lstm.yaml
-python -m src.cli train    --task caption --config configs/caption_transformer.yaml
-python -m src.cli evaluate --task caption --checkpoint outputs/runs/caption_lstm/best.pt --split test --beam-size 3
-python -m src.cli predict  --task caption --checkpoint outputs/runs/caption_lstm/best.pt --image bird.jpg --out outputs/attention.png
+### Captioning
 
-# comparisons and benchmark
-python -m src.cli compare  --task caption --runs outputs/runs/caption_lstm outputs/runs/caption_transformer --out outputs/comparison_caption
-python -m src.cli benchmark --task caption --config configs/caption_lstm.yaml --model Salesforce/blip-image-captioning-base
-```
+Add the captioning commands here after the partner's implementation has been merged and checked against the current CLI. The older commands in the previous README may not match the final implementation or checkpoint names.
 
-## 3. Repository layout
+---
 
-```
-configs/        YAML run settings (one file = one experiment)
-notebooks/      experiments only; NOT part of the final code
-src/
-  data/         cub.py (loading, splits), captions.py (cleaning), transforms.py, eda.py, synthetic.py
-                captioning.py, vocab.py (M2 captions), colorization.py, color.py (Lab conversion)
-  models/       base.py (Encoder interface), registry.py, scratch_cnn.py, pretrained.py, classifier.py,
-                loading.py (re-use a Task 1.2 checkpoint), unet.py (colorizer), captioner.py (LSTM/Transformer)
-  training/     trainer.py, base_trainer.py (M2 template), tracking.py (W&B / MLflow / JSONL), tuning.py
-  evaluation/   metrics.py, evaluate.py, colorization_metrics.py, caption_metrics.py, benchmark.py
-  visualization/plots.py, gradcam.py, colorization.py, captioning.py (examples + attention maps)
-  tasks/        classification.py, colorization.py, captioning.py (glue used by the CLI)
-  cli.py        python -m src.cli <command>
-tests/          pytest (unit + end-to-end smoke test on synthetic data)
-docs/           metrics, runbook, report outline, experiment log, team workflow, plans
-outputs/        figures, logs, small JSON summaries (checkpoints are NOT committed)
-```
+## Experiment tracking and reproducibility
 
-Design in one line: every model implements `Encoder` (`forward`, `forward_stages`, `gradcam_layer`) and is created
-by name from the config through a registry, so swapping encoders, trackers or search strategies never touches the
-training loop.
+Experiment configurations and outputs are saved alongside the relevant runs. The completed colorization run includes its configuration, training history, metrics, summary, and visualizations. The Optuna study includes per-trial configurations and results.
 
-## 4. Reproducibility
+For reproducible experiments:
 
-* Seeds are fixed (`seed` in every config); the stratified train/val split is saved to `outputs/splits/`.
-* The official CUB **test split is only used for final evaluation**, never for tuning or model selection.
-* Every run writes `config.json`, `metrics.jsonl`, `history.json`, `summary.json` next to its checkpoint,
-  and is also logged to Weights & Biases when enabled.
+- Use the configuration associated with the reported run.
+- Keep training, validation, and test splits separate.
+- Use validation metrics for model selection and reserve the test split for final evaluation.
+- Record the checkpoint and configuration used to produce every reported metric.
+- Avoid overwriting completed checkpoints and experiment artifacts when running new experiments.
 
-## 5. Verification status (read before trusting numbers)
+---
 
-* Verified here: `pytest` (31 tests) and every CLI command end to end on **synthetic** data with the CUB schema
-  (`configs/smoke_synthetic.yaml`, `configs/smoke_m2_synthetic.yaml`, ~1 min on CPU). On synthetic data both caption
-  decoders learn image-conditioned captions (BLEU-4 ~0.99) and the colorizer beats the gray baseline.
-* NOT yet verified (needs internet + GPU, run it first on Kaggle/Colab): downloading the real
-  `Multimodal-Fatima/CUB_*` datasets (column handling is written from the project brief), ImageNet weight download,
-  mixed precision on CUDA, online W&B logging, and every accuracy number. Treat the first real EDA run as the check
-  of the data assumptions.
+## Visualizations
 
-## 6. Trained models
+The repository includes visual outputs for model interpretation and qualitative evaluation, including:
 
-Google Drive link (checkpoints): **TODO: add before submission**
+- Grad-CAM heatmaps for classification predictions.
+- Colorization input, prediction, and ground-truth comparisons.
+- Training and validation curves for the completed colorization run.
 
-## 7. Results
+Relevant colorization visualizations:
 
-Filled in after the real runs (see `outputs/comparison/model_comparison.csv`).
+\`\`\`text
+outputs/runs/color_unet_transfer/test_examples.png
+outputs/runs/color_unet_transfer/curves.png
+\`\`\`
 
-| Model | Test acc | Top-5 | Macro-F1 | Params (M) |
-|---|---|---|---|---|
-| Scratch CNN | TODO | TODO | TODO | TODO |
-| ResNet-50 random init | TODO | TODO | TODO | TODO |
-| ResNet-50 pretrained (tuned) | TODO | TODO | TODO | TODO |
+---
 
-| Colorization | PSNR | SSIM | MAE_ab | Colourfulness ratio |
-|---|---|---|---|---|
-| Gray baseline (a=b=0) | TODO | TODO | TODO | 0 |
-| U-Net, scratch encoder | TODO | TODO | TODO | TODO |
-| U-Net, ResNet-50 encoder | TODO | TODO | TODO | TODO |
+## Team contributions
 
-| Captioning (test, beam 3) | BLEU-1 | BLEU-4 | ROUGE-L | CIDEr-D |
-|---|---|---|---|---|
-| LSTM + attention | TODO | TODO | TODO | TODO |
-| Transformer | TODO | TODO | TODO | TODO |
-| BLIP base, zero-shot (benchmark) | TODO | TODO | TODO | TODO |
+This is a collaborative project. Each team member should contribute through their own Git commits and push their work to the shared repository.
+
+The captioning implementation and its final results should be added by the teammate responsible for that task. Once integrated, update this README with the exact model configuration, checkpoint location, evaluation metrics, and example outputs.
+
+---
+
+## Dataset and references
+
+- **Dataset:** CUB-200-2011 (Caltech-UCSD Birds-200-2011).
+- **Hugging Face dataset repositories used:** \`Multimodal-Fatima/CUB_train\` and \`Multimodal-Fatima/CUB_test\`.
+- **Visual encoder:** ResNet-50 initialized with ImageNet pretrained weights for the selected transfer-learning experiments.
+- **Colorization tuning:** Optuna.
+
+---
+
+## Final submission checklist
+
+- [ ] Integrate and test the captioning implementation.
+- [ ] Add final captioning checkpoints, metrics, and qualitative examples.
+- [ ] Verify run commands for all three tasks.
+- [ ] Update benchmark and model-comparison results.
+- [ ] Complete the project report and references.
+- [ ] Add exact environment and execution instructions.
+- [ ] Add the demo video and shared model/checkpoint storage link.
