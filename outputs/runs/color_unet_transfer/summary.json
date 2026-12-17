@@ -1,0 +1,45 @@
+{
+  "run": "color_unet_transfer",
+  "task": "colorization",
+  "encoder": {
+    "source": "checkpoint",
+    "checkpoint": "outputs/runs/cls_transfer_resnet50_retrain/best.pt",
+    "encoder": "resnet50",
+    "encoder_args": {},
+    "pretrained_imagenet": true,
+    "classifier_val_accuracy": 0.8366666666666667
+  },
+  "best_val_psnr": 24.661743172539605,
+  "best_epoch": 24,
+  "epochs_run": 25,
+  "train_seconds": 2309.540023088455,
+  "n_params": 32568098,
+  "n_trainable": 32568098,
+  "checkpoint": "outputs/runs/color_unet_transfer/best.pt",
+  "test": {
+    "psnr": 24.54209205746033,
+    "ssim": 0.9347777167338369,
+    "mae": 11.211372549422665,
+    "mae_ab": 8.227781155442944,
+    "colourfulness_pred": 24.534631215887778,
+    "colourfulness_gt": 38.13118741524652,
+    "colourfulness_ratio": 0.6434268869916638,
+    "n_images": 5790,
+    "loss": 0.07479801280838597
+  },
+  "test_gray_baseline": {
+    "psnr": 22.566505424222797,
+    "ssim": 0.9254114151000976,
+    "mae": 15.0047776190934,
+    "mae_ab": 11.328782564206033,
+    "colourfulness_pred": 1.5080655182652265e-05,
+    "colourfulness_gt": 38.13118741524652,
+    "colourfulness_ratio": 3.954939828761366e-07,
+    "n_images": 5790
+  },
+  "dropped_grayscale_sources": {
+    "train": 4,
+    "val": 0,
+    "test": 4
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "best_val_psnr": 24.661743172539605,
+  "test/psnr": 24.54209205746033,
+  "test/ssim": 0.9347777167338369,
+  "test/mae": 11.211372549422665,
+  "test/mae_ab": 8.227781155442944,
+  "test/colourfulness_pred": 24.534631215887778,
+  "test/colourfulness_gt": 38.13118741524652,
+  "test/colourfulness_ratio": 0.6434268869916638,
+  "test/n_images": 5790,
+  "test/loss": 0.07479801280838597
+}

@@ -13,6 +13,7 @@ from src.evaluation.colorization_metrics import ColorizationMeter
 from src.models.loading import encoder_arch, encoder_arch_cfg
 from src.models.unet import build_colorizer
 from src.training.base_trainer import BaseTrainer
+from src.training import tuning
 from src.training.tracking import build_tracker
 from src.utils import ensure_dir, get_device, save_json, seed_everything, with_overrides
 from src.visualization import plots
@@ -127,6 +128,68 @@ def train(cfg: dict, run_name: str | None = None) -> dict:
     tracker.finish()
     return summary
 
+
+
+def tune(cfg: dict, method: str = "optuna") -> dict:
+    """Tune colorization hyperparameters using validation PSNR only."""
+    tcfg = cfg["tuning"]
+    seed_everything(cfg.get("seed", 42))
+
+    # Build the dataset split once and reuse it across all trials.
+    bundle = build_colorization_loaders(cfg)
+
+    out_dir = ensure_dir(
+        Path(tcfg.get("output_dir", "outputs/tuning"))
+        / f"{cfg.get('experiment', 'colorization')}_{method}"
+    )
+
+    device = get_device(cfg.get("device", "auto"))
+    group = f"tuning-{cfg.get('experiment', 'colorization')}-{method}"
+
+    print("[tuning] Dataset sizes:",
+          {s: len(bundle["datasets"][s]) for s in ("train", "val", "test")})
+    print("[tuning] Objective: maximize validation PSNR")
+    print("[tuning] Test split will NOT be evaluated.")
+
+    def objective(params: dict, trial: int) -> float:
+        trial_cfg = with_overrides(cfg, params)
+        trial_cfg["train"]["epochs"] = int(tcfg.get("budget_epochs", 4))
+        trial_cfg["train"]["early_stopping_patience"] = 0
+
+        # Fresh model for every trial; same pretrained encoder checkpoint.
+        model, enc_info = build_colorizer(trial_cfg["model"])
+
+        trial_dir = ensure_dir(out_dir / f"trial_{trial}")
+        tracker = build_tracker(trial_cfg.get("tracking"), trial_dir)
+
+        tracker.start(
+            f"{group}-trial-{trial}",
+            {**trial_cfg, "trial": trial, "params": params},
+            tags=trial_cfg.get("tags")
+        )
+
+        try:
+            trainer = ColorizationTrainer(
+                model, bundle["loaders"], trial_cfg,
+                device, tracker, trial_dir, enc_info
+            )
+
+            # No checkpoint and no test evaluation during tuning.
+            result = trainer.fit(save_checkpoint=False)
+
+            if result.best_score is None:
+                raise RuntimeError("Trial did not produce a validation PSNR score.")
+
+            return float(result.best_score)
+
+        finally:
+            tracker.finish()
+
+    strategy = tuning.build_strategy(
+        method, tcfg, seed=cfg.get("seed", 42)
+    )
+
+    return tuning.run_search(strategy, objective, out_dir)
 
 def load_model(checkpoint: str | Path, device):
     """Rebuild the architecture from the checkpoint alone (no Milestone 1 checkpoint, no weight download)."""

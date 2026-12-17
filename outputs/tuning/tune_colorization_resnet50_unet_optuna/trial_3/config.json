@@ -1,0 +1,106 @@
+{
+  "run_name": "tuning-tune_colorization_resnet50_unet-optuna-trial-3",
+  "group": null,
+  "tags": [
+    "milestone2",
+    "colorization",
+    "optuna"
+  ],
+  "config": {
+    "experiment": "tune_colorization_resnet50_unet",
+    "seed": 42,
+    "device": "auto",
+    "output_dir": "outputs/runs",
+    "data": {
+      "source": "hf",
+      "hf_train": "Multimodal-Fatima/CUB_train",
+      "hf_test": "Multimodal-Fatima/CUB_test",
+      "cache_dir": null,
+      "image_size": 224,
+      "val_fraction": 0.15,
+      "split_dir": "outputs/splits",
+      "batch_size": 8,
+      "num_workers": 2,
+      "drop_grayscale": true,
+      "max_items": null
+    },
+    "model": {
+      "encoder_checkpoint": "outputs/runs/cls_transfer_resnet50_retrain/best.pt",
+      "freeze_encoder": false,
+      "decoder_channels": [
+        256,
+        128,
+        64,
+        48,
+        32
+      ],
+      "dropout": 0.13682099526511077
+    },
+    "train": {
+      "epochs": 4,
+      "optimizer": "adamw",
+      "lr": 0.000160712385120399,
+      "encoder_lr_mult": 0.027010527749605478,
+      "weight_decay": 1.2562773503807034e-05,
+      "scheduler": "cosine",
+      "warmup_epochs": 1,
+      "loss": "l1",
+      "grad_clip": 1.0,
+      "amp": true,
+      "early_stopping_patience": 0
+    },
+    "tracking": {
+      "backend": "none",
+      "project": "pixels-to-language"
+    },
+    "tags": [
+      "milestone2",
+      "colorization",
+      "optuna"
+    ],
+    "tuning": {
+      "output_dir": "outputs/tuning",
+      "budget_epochs": 4,
+      "n_trials": 8,
+      "random_space": {
+        "train.lr": {
+          "type": "loguniform",
+          "low": 0.0001,
+          "high": 0.003
+        },
+        "train.encoder_lr_mult": {
+          "type": "loguniform",
+          "low": 0.01,
+          "high": 0.3
+        },
+        "train.weight_decay": {
+          "type": "loguniform",
+          "low": 1e-06,
+          "high": 0.001
+        },
+        "model.dropout": {
+          "type": "uniform",
+          "low": 0.0,
+          "high": 0.3
+        },
+        "train.loss": {
+          "type": "choice",
+          "values": [
+            "l1",
+            "smooth_l1",
+            "mse"
+          ]
+        }
+      }
+    },
+    "trial": 3,
+    "params": {
+      "train.lr": 0.000160712385120399,
+      "train.encoder_lr_mult": 0.027010527749605478,
+      "train.weight_decay": 1.2562773503807034e-05,
+      "model.dropout": 0.13682099526511077,
+      "train.loss": "l1"
+    }
+  },
+  "started": 1797449969.9542398
+}
