@@ -1,0 +1,104 @@
+[
+  {
+    "index": 2410,
+    "generated": "this bird has a brown crown and a brown crown",
+    "references": [
+      "the bird has skinny tarsus that is black and a tiny bill",
+      "this bird has medium black bill a black throat and a white breast and belly",
+      "a small predominantly grey bird that also has a black throat and cheek patch",
+      "this birds breast abdomen and flank are a creamy egg color while its backside is grey it has some black under its throat and a few black tail feathers",
+      "a lanky gray and white bird with a noticeably black spiked crown and pointed beak as well as a black cheek patch and throat",
+      "a grey feathered bird with dark black neck feathers",
+      "this bird has wings that are gray and has a white belly",
+      "this bird is grey with white and has a long pointy beak",
+      "a tall bird with a gray and white body with a black spot on neck",
+      "this bird has wings that are grey and has a white belly"
+    ],
+    "cider": 0.0003232125904236631
+  },
+  {
+    "index": 1981,
+    "generated": "this bird has a black crown and a black crown",
+    "references": [
+      "the bird has a dark brown body with slivers of white on the secondaries",
+      "this is a brown and white bird with a brown bill and a point on the inner rectrices",
+      "a larger sized bird that has a jet black coat with little white pin stripes at the tips of its wings",
+      "a medium-sized brown bird with white stripes on its wings",
+      "this is a dark bird mostly black with white specks throughout the body and white stripes down the wings",
+      "this bird has a smooth white belly and a sharp beak",
+      "a large brown bird with long and curved white striped wings",
+      "fierce and arrow dynamic bird with no curves",
+      "a large black bird with striped white secondaries striped undertail coverts",
+      "this black bird has white mottling on its abdomen and white stripes on its wings"
+    ],
+    "cider": 0.0006724519898631329
+  },
+  {
+    "index": 119,
+    "generated": "this bird has a black crown and a black crown",
+    "references": [
+      "black feathers on the top of the bird with gray feathers on the breast and underside of bird orange color on the face of bird and long gray claws",
+      "a large and tall bird that is gray and black in color and an orange mouth",
+      "this goofy looking large bird has a bright orange break with a musky gray body and charcoal wing feathers",
+      "this bird is grey in color with a vibrant orange beak and white eye rings",
+      "this bird has a hairy crown a gray belly breast throat tarsus and feet and a bright orange area surrounding its bill",
+      "a very distinctive gray bird with a black fringe on its crown white eyes that contrast with its darker gray head coloring and vibrant orange coloring surrounding its beak",
+      "a gray and white body bird with a small head in comparison to the body",
+      "this bird has lovely orange colored throat with white colored beak",
+      "this bird is great it has a feather mohock on it had it has a very bright orange face and a white colored beak",
+      "this bird has a black plum raising from its head with grey crown and bright orange moon shape markings from eye to eye with dirty grey white belly colors"
+    ],
+    "cider": 0.000723902486980762
+  },
+  {
+    "index": 440,
+    "generated": "this bird has a black crown and a black crown",
+    "references": [
+      "the bird has a small bill that is red and small feet",
+      "this small brown bird has a small belly and a red beak feather and tail",
+      "this bird's body is rusty-orange-red with a red eyebrow and a bright red stout bill",
+      "a red winged and tailed bird with a light brown breast and belly and a short and stubby bill",
+      "a very colorful bird with a dark red bill and red and brown feathers",
+      "this bird is brown with red and black and has a very short beak",
+      "this bird is red orange and black in color with a bright red beak",
+      "this is a brown and red bird with a long tail short legs and black fur around its short red pointy beak",
+      "this bird has wings that are brown and has a yellow belly",
+      "this bird has a brown crest and a red beak with red wingbars"
+    ],
+    "cider": 0.0012781954307801626
+  },
+  {
+    "index": 3830,
+    "generated": "this bird has a blue crown and a blue crown",
+    "references": [
+      "an all black bird with a small pronounced head and short pointy bill",
+      "this is a black bird with a red eye and a pointy beak",
+      "the bird has a red eyering and a black wingbar",
+      "this bird is nearly all black with a bright orange eye",
+      "this bird has a black check patch and a long black bill",
+      "this small black bird has orange eyes and a small curved beak",
+      "this bird has wings that are black and has orange eyes",
+      "this bird is almost completely dark grey with a darker black cheek patch dark colored feet and legs and a bright orange eye",
+      "this bird has red eyes with a black beak and black cheek patch",
+      "this bird is black almost entirely - its wings back crown and breast are all black"
+    ],
+    "cider": 0.0012974501883871127
+  },
+  {
+    "index": 1705,
+    "generated": "this bird has a black crown and a black crown",
+    "references": [
+      "a big grey bird with a short curved red bill black tarsus and black webbed feet",
+      "this birds is grey with a little bit of white on is its head and orange beak",
+      "a larger bird with a gray body a colorful curved red bill and black legs and feet",
+      "this bird has a stormy gray body with black legs black webbed feet and a bright orange bill",
+      "bird with orange beak black eye tarsus and feet gray throat breast belly thigh and abdomen",
+      "small gray bird with small head and orange beak",
+      "a large bird that has a round gray body and a red long curved beak",
+      "this large bird has a orange bill and grey body",
+      "this medium-sized bird has a grey feathers and a orange bill",
+      "this gray bird has a slender neck and a bright orange beak"
+    ],
+    "cider": 0.0013600938750603264
+  }
+]

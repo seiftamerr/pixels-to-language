@@ -1,0 +1,10 @@
+{
+  "reference": "https://arxiv.org/pdf/2003.13272#page=10",
+  "model": "MOMN D=50",
+  "split": "CUB 5794",
+  "metric": "top1",
+  "published": 0.883,
+  "local": 0.8301691404901622,
+  "gap_pp": 5.283085950983779,
+  "selected_caption": "cub_cpu_lstm_attention"
+}

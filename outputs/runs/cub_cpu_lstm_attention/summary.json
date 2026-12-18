@@ -1,0 +1,26 @@
+{
+  "run": "cub_cpu_lstm_attention",
+  "decoder": "lstm_attention",
+  "best_epoch": 4,
+  "best_val_cider": 0.379625660216514,
+  "test": {
+    "bleu1": 0.8689496193624786,
+    "bleu2": 0.7545048652900305,
+    "bleu3": 0.6344912086532091,
+    "bleu4": 0.5155459846026174,
+    "rougeL": 0.6304303665856144,
+    "cider": 0.37142573442389,
+    "mean_length": 12.839143942008976,
+    "distinct_words": 39,
+    "unique_captions_ratio": 0.04867103900586814,
+    "n_images": 5794,
+    "loss": 2.5545329042743474
+  },
+  "checkpoint": "outputs\\runs\\cub_cpu_lstm_attention\\best.pt",
+  "beam_size": 1,
+  "encoder": {
+    "encoder": "resnet50",
+    "encoder_args": {}
+  },
+  "n_trainable": 3516420
+}

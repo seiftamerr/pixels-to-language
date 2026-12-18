@@ -13,13 +13,28 @@ The repository contains modular data pipelines, model and task implementations, 
 
 ---
 
+## Team 20 submission
+
+[Project report (PDF)](docs/Pixels-to-Language.pdf) · [Download the five available models](https://drive.google.com/drive/folders/1C1DGlRiJemtmu5f0nLj7CA603iEojotP) · [Benchmark procedures](docs/REPRODUCE.md) · [Full commit history](https://github.com/seiftamerr/pixels-to-language/commits/main/)
+
+After [setup](#setup), download and extract the entire Models folder from Drive. Run these commands from the repository root, replacing the example path with the folder containing the four named weight files and the caption_lstm directory.
+
+~~~bash
+python -m scripts.restore_models "../Models"
+python -m scripts.demo
+python -m scripts.check_additions
+python -m pytest -q tests
+~~~
+
+The demo runs all three tasks on the same Horned Puffin photograph and writes results to outputs/demo. The verification script checks frozen weights and recalculates caption metrics from saved predictions. The [SHA-256 manifest](docs/MODEL-SHA256.txt) covers all five checkpoints. The scratch CNN and first transfer run retain their historical metrics, but their weights were unavailable.
+
 ## Project overview and status
 
 | Component | Implementation | Experiment status |
 |---|---|---|
 | Image classification | From-scratch CNN and ResNet-50 transfer learning; Grad-CAM | Trained and evaluated |
 | Image colorization | ResNet-50 encoder with U-Net decoder in Lab color space | Trained and evaluated; Optuna search completed |
-| Image captioning | ResNet-50 visual encoder with an attention-based LSTM decoder; caption metrics and visualizations | Trained and evaluated; results recorded below |
+| Image captioning | ResNet-50 with a fine-tuned attention LSTM and two frozen-encoder runs (LSTM and Transformer) | Trained and evaluated; results recorded below |
 
 The project uses the CUB-200-2011 bird dataset, containing 200 bird categories. Caption data is made available through the Hugging Face repositories `Multimodal-Fatima/CUB_train` and `Multimodal-Fatima/CUB_test`.
 
@@ -129,7 +144,7 @@ Test-set metrics:
 
 The captioning notebook is available at [`notebooks/captioning.ipynb`](notebooks/captioning.ipynb). The repository also includes [`notebooks/captioning_final.ipynb`](notebooks/captioning_final.ipynb), the captioning source modules, configurations, caption-cleaning data, and the caption EDA figure.
 
-A Transformer captioning configuration is also included in `configs/caption_transformer.yaml`; however, the quantitative results reported in this README are for the LSTM-with-attention experiment only. No Transformer metrics are claimed here.
+The table above describes the fine-tuned LSTM. The frozen runs below use smaller decoders and a shared classifier checkpoint.
 
 #### Captioning configuration and checkpoint note
 
@@ -137,9 +152,32 @@ The metrics above were produced by a fine-tuned-encoder run. Its saved run confi
 
 The committed [`configs/caption_lstm.yaml`](configs/caption_lstm.yaml) is a separate **frozen-encoder baseline configuration**. It uses a different set of decoder hyperparameters and refers by default to `outputs/runs/cls_transfer_resnet50/best.pt`, which is not currently tracked in this repository. The selected retrained encoder checkpoint at `outputs/runs/cls_transfer_resnet50_retrain/best.pt` is tracked. Therefore, override the encoder-checkpoint path when using the committed baseline configuration, as shown in the commands below.
 
-The final captioning decoder checkpoint `outputs/runs/caption_lstm/best.pt` and the detailed `caption_lstm` run directory (for example, `summary.json`, `test_metrics.json`, `history.json`, and qualitative result images) are **not currently tracked in GitHub**. The reported metrics come from the saved experiment artifacts used for this project, but a fresh clone does not contain the trained captioning decoder weights. To run evaluation or single-image captioning with the trained model, obtain that checkpoint from the project team or retrain the model first.
+The [saved Colab run](https://drive.google.com/drive/folders/1ZRUgO0sHJETkv_Ftw9Jn-hwCRard69o8) includes the fine-tuned decoder, its configuration, vocabulary, test captions and attention plots. The restore script places the weights at `outputs/runs/caption_lstm/best.pt`.
 
 ---
+
+### Frozen-encoder captioning
+
+We cached 128 × 128 center-crop features from the retrained ResNet-50, froze the entire encoder and trained each decoder for five epochs. Validation CIDEr-D selected the LSTM. Both decoders used the same 5,094 training images, 900 validation images and 5,794 test images.
+
+| Test run | Beam width | BLEU-4 | ROUGE-L | CIDEr-D |
+|---|---:|---:|---:|---:|
+| [Frozen LSTM](outputs/runs/cub_cpu_lstm_attention/) | 1 | 0.5155 | 0.6304 | 0.3714 |
+| [Frozen Transformer](outputs/runs/cub_cpu_transformer/) | 1 | 0.4627 | 0.6010 | 0.3101 |
+| [Frozen LSTM, beam search](outputs/recheck/captions/metrics.json) | 3 | 0.6650 | 0.7441 | 0.6537 |
+| Fine-tuned LSTM, 224 px | 3 | 0.6546 | 0.7463 | 0.7540 |
+
+Beam search increased the frozen LSTM’s BLEU-4 but produced only 85 distinct sentences. The fine-tuned run produced 324. Resolution, vocabulary, decoder size and training duration also differed, so these results cannot isolate the effect of freezing.
+
+### External benchmarks
+
+| Task | CUB test sample | Project | Reference |
+|---|---|---|---|
+| Classification, top-1 | 5,794 | 83.12% recorded, [83.02% recheck](outputs/verified/classification/test_metrics.json) | [MOMN D=50](https://arxiv.org/pdf/2003.13272#page=10), 88.30% |
+| [Colorization, PSNR](outputs/paired/color.json) | 200 | U-Net 24.35 dB | [Zhang et al.](https://github.com/richzhang/colorization), 21.58 dB |
+| [Captioning, BLEU-4](outputs/paired/caption.json) | 200 | Frozen LSTM 0.4998 | [BLIP base](https://huggingface.co/Salesforce/blip-image-captioning-base), 0.0460 |
+
+MOMN is a published result with its own training procedure. The paired tests use [one RGB image per species](outputs/paired/indices.json) with seed 20. Both captioners use greedy decoding. CUB training favors the reference vocabulary, so word overlap alone does not establish visual accuracy. The U-Net improves pixel fidelity but tends to undersaturate colors. See report pages 7 and 11–14 for interpretation.
 
 ## Repository structure
 
@@ -150,8 +188,12 @@ pixels-to-language/
 ├── notebooks/               # Jupyter / Colab experiments
 ├── outputs/
 │   ├── eda/                  # Dataset analysis and caption-cleaning artifacts
+│   ├── paired/               # Matched external benchmarks
+│   ├── recheck/              # Caption predictions and diagnostics
+│   ├── verified/             # Data audit and visual model metrics
 │   ├── runs/                 # Selected run metrics, figures, and checkpoints
 │   └── tuning/               # Hyperparameter-search outputs
+├── scripts/                 # Model restoration, demo and reproducible evaluation
 ├── src/
 │   ├── data/                 # Dataset loading, preprocessing, and captions
 │   ├── models/               # Model architectures and checkpoint loading
@@ -172,7 +214,7 @@ pixels-to-language/
 
 ### Requirements
 
-- Python 3.10 or newer
+- Python 3.11 or newer for the benchmark scripts
 - Git
 - Git LFS (needed to download LFS-managed model files)
 - PyTorch 2.2 or newer; install a CUDA-enabled build for GPU training where available
@@ -315,12 +357,12 @@ python -m src.cli train \
     train.weight_decay=0.000000533703276392
 ```
 
-After training has created `outputs/runs/caption_lstm_finetuned_resnet50/best.pt` (or after placing the provided trained checkpoint at the expected path), evaluate it with:
+The following commands use the restored Drive weights. For the new training run above, substitute `outputs/runs/caption_lstm_finetuned_resnet50/best.pt`.
 
 ```bash
 python -m src.cli evaluate \
   --task caption \
-  --checkpoint outputs/runs/caption_lstm_finetuned_resnet50/best.pt \
+  --checkpoint outputs/runs/caption_lstm/best.pt \
   --split test \
   --beam-size 3
 ```
@@ -330,12 +372,12 @@ Generate a caption for one image:
 ```bash
 python -m src.cli predict \
   --task caption \
-  --checkpoint outputs/runs/caption_lstm_finetuned_resnet50/best.pt \
+  --checkpoint outputs/runs/caption_lstm/best.pt \
   --image path/to/bird.jpg \
   --beam-size 3
 ```
 
-**Important:** evaluation and prediction require the trained captioning decoder checkpoint. That checkpoint is not currently included in the GitHub repository; the commands above become runnable after the model has been trained or the checkpoint has been obtained separately.
+Use the checkpoint for the experiment being evaluated. The Drive weights include the vocabulary and architecture metadata.
 
 ---
 
@@ -347,11 +389,11 @@ python -m src.cli predict \
 - Record the exact configuration, checkpoint, decoding settings, and data split used to produce each reported metric.
 - Avoid overwriting completed checkpoints and experiment artifacts when launching new runs.
 - The captioning notebook contains saved analysis and execution outputs. It is an experiment notebook, not a guaranteed one-click, clean-runtime script; some cells depend on Google Colab, mounted Drive paths, optional packages, or previously created artifacts.
-- The captioning metrics in this README describe the saved fine-tuned-encoder run. A fresh clone contains the code and configuration but not the final captioning decoder checkpoint or all of that run's detailed output files.
+- The fine-tuned scores come from saved Colab outputs. The frozen experiments have separate run directories, configurations and test predictions.
 
 ### Model checkpoint storage
 
-Git LFS is configured for `*.pt` files through `.gitattributes`. The colorization checkpoint is stored using Git LFS. The selected classification transfer checkpoint is tracked directly in the repository. The final captioning decoder checkpoint is currently excluded by the repository's ignore rule for `.pt` files and has not been uploaded; it must be shared separately or added through the team's agreed model-storage process.
+The retrained classifier is tracked directly and the colorization weights use Git LFS. The [Models folder](https://drive.google.com/drive/folders/1C1DGlRiJemtmu5f0nLj7CA603iEojotP) also provides both visual checkpoints and all three caption checkpoints. Use the restore command above for a fresh clone.
 
 ---
 
@@ -374,7 +416,7 @@ outputs/eda/captions_clean_test.jsonl
 outputs/eda/noisy_caption_examples.json
 ```
 
-The separate final-run qualitative images in `outputs/runs/caption_lstm/` are part of the saved source experiment artifacts but are not currently tracked in the remote repository.
+See [fine-tuned attention examples](https://drive.google.com/drive/folders/1ZRUgO0sHJETkv_Ftw9Jn-hwCRard69o8) and [paired examples](outputs/paired/examples.png).
 
 ---
 

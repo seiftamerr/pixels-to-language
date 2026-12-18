@@ -1,0 +1,104 @@
+[
+  {
+    "index": 3821,
+    "generated": "this bird has a blue crown and a blue crown",
+    "references": [
+      "this bird's eyes are orange and distinct while its green feathers are more on the neutral side",
+      "this is a green bird with a red eye and a pointy beak",
+      "a unique bird that has a bright orange eyering a pointy bill a grey-brown undertail and teal and grey wingbars breast and crown",
+      "this magnificent bird has bright green plumage and vibrant orange-yellow eyes",
+      "the bird has a green body and head with a long black beak",
+      "this bird has a straight black bill orange eyes with a black eyering black eye patch turquoise and black crown chest belly primaries and secondaries black tarsus and foot",
+      "this bird has wings that are black and has an orange belly",
+      "this bird is green and brown in color with a light colored beak",
+      "this bird has dark green breast and wings which are flecked in grey spots",
+      "a green bird with and orange eye standing on a branch"
+    ],
+    "cider": 9.249374109230013e-05
+  },
+  {
+    "index": 569,
+    "generated": "this bird has a long bill and a long pointy bill",
+    "references": [
+      "this is a large brown bird with small white spots and a small beak",
+      "this is a large spotted bird with brown and black spots",
+      "this medium sized brown bird has no neck and very soft looking feathers",
+      "this is a brown fat bird with white and yellow spots throughout the head and breast",
+      "this small bird has a brown and black mottled body",
+      "this bird is brown with white and has a very short beak",
+      "the bird looks like a mound of feathers and the head is not identifiable",
+      "a large stout bird that is brown and white speckled and has yellow eyes",
+      "this bird is brown with black and has a very short beak",
+      "this bird has a brown breast and a brown crown coloration with not much else"
+    ],
+    "cider": 0.00010347875204076435
+  },
+  {
+    "index": 1095,
+    "generated": "this bird has a white belly and breast with a white breast and a white breast and a white breast and a white breast and a white",
+    "references": [
+      "this little bird has an interesting shade of pink on its underside with a ling tail and short bill",
+      "a small bird with a long tail and a grey crown and brown wings",
+      "the bird has a very long retrice that's black and yellow in color as well as a small body that has brown and yellow streaks on it",
+      "a small bird with a orange body and brown head and feather is sitting on a wire",
+      "this bird is brown and black in color with a black beak and black eye rings",
+      "this bird has wings that are black and has a long tail",
+      "a colorful bird with a sharp straight bill dark brown and white wings and yellow bottom",
+      "a dark brown almost red bird a tail longer than its body",
+      "this bird has wings that are brown and has a long tail feather",
+      "this bird has a orange rump and long coverts and rectrices"
+    ],
+    "cider": 0.00013951118768248152
+  },
+  {
+    "index": 2335,
+    "generated": "this bird has a red crown and a red crown",
+    "references": [
+      "this bird has a big wide open beak and a body colored blue and brown",
+      "the bird has teal wing fringes with a black wing center a white neck and small necklace and a long nearly flat beak with rust colored head",
+      "this colorful bird has a brown head white breast and neck light blue wings with brown mixed in",
+      "this bird has a brown body blue wing and extreme pointy bill",
+      "this bird features a bright blue back white breast and a burgundy colored belly",
+      "this bird has beautiful light blue and dark blue feathers on its wings brown feathers on its belly and a white plumage and brown feathered head it also has blue tailfeathers and black eyes and dark brown feet and long beak",
+      "this bird has wings that are blue and has a long bill",
+      "this bird has wings that are black and blue and has a long bill",
+      "a small colorful bird with brown belly and head white breast and brown and blue wings",
+      "this bird has a brown head a brown body blue wings and a white color around it's neck he also has a very large beak"
+    ],
+    "cider": 0.00018234722103331065
+  },
+  {
+    "index": 2357,
+    "generated": "this bird has a black crown and a black crown",
+    "references": [
+      "this thick billed and blue winged bird has a very small body compared to its beak",
+      "a bird with a large straight orange bill red head blue secondaries and red breast",
+      "a small colorful bird with a red head bright blue wings dark blue wingbars and tips of the feathers and a white throat with a red belly",
+      "this bird has a medium beak and blue and brown feathers",
+      "this colorful bird has a blue and magenta body with a long purple beak",
+      "this bird is blue with red and has a long pointy beak",
+      "this is a brown bird with blue wings and tail and a large pointed red beak",
+      "this bird has distinctively bright blue wings with a large pinkish bill",
+      "this bird has wings that are blue and has a brown belly",
+      "a small bird with brown head and blue wings and tail"
+    ],
+    "cider": 0.00020850888636525386
+  },
+  {
+    "index": 5655,
+    "generated": "this bird has a white belly and a white breast with a white breast and a white breast and a white breast and a white breast and",
+    "references": [
+      "this tiny bird is a drab brown with spotted feathers and a long bill",
+      "this tiny bird has feathers of black gray and brown and a relatively large head and beak for its size",
+      "small brown colored bird with small tail and long skinny beak",
+      "very small light tan bird with sharp pointed black beak",
+      "this bird is a mottled greyish brown and has a long straight beak",
+      "the bird has a yellow bill that is long and has a black eyering",
+      "this bird has wings that are brown and has a long bill",
+      "a small bird with a brown crown black bill and brown and white secondaries",
+      "this small and round brown bird has thin tarsus and a sharp bill",
+      "this bird is mixed brown in color and has a skinny beak"
+    ],
+    "cider": 0.0002117676567955258
+  }
+]

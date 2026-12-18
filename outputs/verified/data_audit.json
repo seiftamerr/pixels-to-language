@@ -1,0 +1,33 @@
+{
+  "train": {
+    "n": 5994,
+    "modes": {
+      "RGB": 5990,
+      "L": 4
+    },
+    "gray": [
+      726,
+      1868,
+      1950,
+      2764
+    ],
+    "min_class": 29,
+    "max_class": 30
+  },
+  "test": {
+    "n": 5794,
+    "modes": {
+      "RGB": 5790,
+      "L": 4
+    },
+    "gray": [
+      193,
+      1764,
+      2472,
+      3082
+    ],
+    "min_class": 11,
+    "max_class": 30
+  },
+  "identical_image_files": []
+}

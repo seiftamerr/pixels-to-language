@@ -1,0 +1,89 @@
+{
+  "lstm": {
+    "shuffled": {
+      "bleu1": 0.8120824921564913,
+      "bleu2": 0.6726879006209292,
+      "bleu3": 0.5297838380612269,
+      "bleu4": 0.39931589577521703,
+      "rougeL": 0.5788314621941621,
+      "cider": 0.15714584580184054,
+      "mean_length": 12.839143942008976,
+      "distinct_words": 39,
+      "unique_captions_ratio": 0.04867103900586814,
+      "n_images": 5794
+    },
+    "distinct": 282,
+    "top": [
+      [
+        "this bird has a white belly and breast with a black crown and a white belly",
+        729
+      ],
+      [
+        "this bird has a brown crown and a brown crown",
+        449
+      ],
+      [
+        "this bird has a brown crown and a white belly",
+        421
+      ]
+    ]
+  },
+  "lstm_beam3": {
+    "shuffled": {
+      "bleu1": 0.8716114295565228,
+      "bleu2": 0.7632283570597177,
+      "bleu3": 0.6627107270997595,
+      "bleu4": 0.5650083245622599,
+      "rougeL": 0.7001765076523866,
+      "cider": 0.32564870966018855,
+      "mean_length": 12.01397997928892,
+      "distinct_words": 31,
+      "unique_captions_ratio": 0.014670348636520539,
+      "n_images": 5794
+    },
+    "distinct": 85,
+    "top": [
+      [
+        "this bird has wings that are brown and has a white belly",
+        1891
+      ],
+      [
+        "this bird has wings that are black and has a white belly",
+        1753
+      ],
+      [
+        "this bird has wings that are black and has a yellow belly",
+        504
+      ]
+    ]
+  },
+  "transformer": {
+    "shuffled": {
+      "bleu1": 0.7294484510946282,
+      "bleu2": 0.6039909991512964,
+      "bleu3": 0.47413991594971294,
+      "bleu4": 0.34990127310144337,
+      "rougeL": 0.5491309626093696,
+      "cider": 0.11646398841512068,
+      "mean_length": 13.449430445288229,
+      "distinct_words": 30,
+      "unique_captions_ratio": 0.03296513634794615,
+      "n_images": 5794
+    },
+    "distinct": 191,
+    "top": [
+      [
+        "this bird has a white belly and a black crown",
+        472
+      ],
+      [
+        "this bird has a brown crown and a white belly",
+        404
+      ],
+      [
+        "this bird has a brown crown and a brown crown",
+        364
+      ]
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "run": "cub_cpu_transformer",
+  "decoder": "transformer",
+  "best_epoch": 4,
+  "best_val_cider": 0.33572408772413315,
+  "test": {
+    "bleu1": 0.7859122757487873,
+    "bleu2": 0.688711501305756,
+    "bleu3": 0.5813641889810264,
+    "bleu4": 0.46273347259716135,
+    "rougeL": 0.6010313522212158,
+    "cider": 0.31006271612600034,
+    "mean_length": 13.449430445288229,
+    "distinct_words": 30,
+    "unique_captions_ratio": 0.03296513634794615,
+    "n_images": 5794,
+    "loss": 2.70587350904921
+  },
+  "checkpoint": "outputs\\runs\\cub_cpu_transformer\\best.pt",
+  "beam_size": 1,
+  "encoder": {
+    "encoder": "resnet50",
+    "encoder_args": {}
+  },
+  "n_trainable": 998179
+}

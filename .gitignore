@@ -32,3 +32,9 @@ mlruns/
 
 # Dry-run outputs
 outputs/smoke/
+
+# Local model downloads, caches and generated demo files
+/Models/
+/outputs/features/
+/outputs/demo/
+*.pt.partial

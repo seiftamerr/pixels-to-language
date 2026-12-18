@@ -1,0 +1,74 @@
+{
+  "run_name": "cub_cpu_transformer",
+  "group": null,
+  "tags": [
+    "caption",
+    "transformer",
+    "cached"
+  ],
+  "config": {
+    "experiment": "cub_cpu_transformer",
+    "seed": 42,
+    "device": "auto",
+    "output_dir": "outputs/runs",
+    "data": {
+      "source": "hf",
+      "hf_train": "Multimodal-Fatima/CUB_train",
+      "hf_test": "Multimodal-Fatima/CUB_test",
+      "cache_dir": null,
+      "image_size": 128,
+      "val_fraction": 0.15,
+      "split_dir": "outputs/splits",
+      "batch_size": 48,
+      "num_workers": 0,
+      "captions_per_image": 2,
+      "min_freq": 8,
+      "max_vocab": null,
+      "max_len": 26,
+      "min_words": 3,
+      "max_words": 50,
+      "fix_typos": true,
+      "typo_map": "outputs/eda/typo_map.json",
+      "max_items": null,
+      "train_transform": "center_crop"
+    },
+    "model": {
+      "encoder_checkpoint": "outputs/runs/cls_transfer_resnet50_retrain/best.pt",
+      "freeze_encoder": true,
+      "decoder": "transformer",
+      "decoder_args": {
+        "d_model": 128,
+        "n_heads": 4,
+        "n_layers": 2,
+        "ff_dim": 384,
+        "dropout": 0.2
+      }
+    },
+    "train": {
+      "epochs": 5,
+      "optimizer": "adam",
+      "lr": 0.002,
+      "weight_decay": 0.0,
+      "scheduler": "cosine",
+      "warmup_epochs": 1,
+      "label_smoothing": 0.0,
+      "grad_clip": 5.0,
+      "amp": false,
+      "monitor": "cider",
+      "val_max_batches": null,
+      "early_stopping_patience": 3
+    },
+    "eval": {
+      "beam_size": 1
+    },
+    "tracking": {
+      "backend": "none"
+    },
+    "tags": [
+      "caption",
+      "transformer",
+      "cached"
+    ]
+  },
+  "started": 1797547619.197031
+}
